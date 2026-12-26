@@ -1,5 +1,12 @@
 # Kadir's Map validation
 
+## 0.2.0
+
+- The mod pin moved to **Horizon Nightly 2026-12-25 (`0342a42`)**, Minecraft **26.4.1**, with Horizon Mixins `4b21053`. The exact-build SDK for `0342a42` was fetched and verified by `cargo horizon-mod check`.
+- `cargo horizon-mod check` passed for the whole native project on the Nightly: the ten `[[native.module]]` file paths and all `[[native.mixin]]` targets resolve on `0342a42`, and `cargo check` completed against the pinned SDK's `horizon-mod-api`.
+- The serial Rust suite passed 149 tests, with three optional benchmarks ignored, against the `0342a42` SDK. The crate needed no source change across the `c666da0` to `0342a42` surface delta either; the 75-item Nightly surface change is additive for everything this mod calls.
+- The 26.3 to 26.4.1 game-version jump is covered by the exact-build pin and the launcher's native build; in-game checks on a 26.4.1 Nightly instance were not repeated for this entry.
+
 ## 0.1.28
 
 - The mod pin moved from Nightly 2026-12-13 (`7ec3f5b`) to the Horizon **Latest** channel build 2026-12-19 (`c666da0`), Minecraft 26.3, with Horizon Mixins `4b21053`. The exact-build SDK for `c666da0` was fetched and verified by `cargo horizon-mod check`.
