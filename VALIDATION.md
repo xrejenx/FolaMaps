@@ -1,5 +1,11 @@
 # Kadir's Map validation
 
+## 0.2.1
+
+- The waypoint ring animation now also fires when a waypoint is created, imported from a clipboard link, or received through chat: `save_name` and both `merge_waypoints` import sites set `waypoint_pulse`, which the existing `draw_waypoint_pulse` renderer draws on the open map. The map's opening fade animation is on by default (`map_open_animation`).
+- `cargo horizon-mod check` passed on the `0342a42` SDK with the changed sources, and the serial Rust suite passed 149 tests, with three optional benchmarks ignored. `rustfmt`'s parser accepted the rewritten `src/client.rs` module source.
+- Visual review of the new pulse on a live Nightly instance is pending the launcher's native build, as for 0.2.0.
+
 ## 0.2.0
 
 - The mod pin moved to **Horizon Nightly 2026-12-25 (`0342a42`)**, Minecraft **26.4.1**, with Horizon Mixins `4b21053`. The exact-build SDK for `0342a42` was fetched and verified by `cargo horizon-mod check`.

@@ -48,13 +48,13 @@ Automatic death skulls appear at the death block after you respawn. For the firs
 
 Right-click the map for **Export area from here**, then click the opposite corner to write one PNG. Press **Esc** or right-click again to cancel. The **Exploration overlay** shades gaps in the cached terrain on the 2D world map. Save scans show the number of processed regions while they run.
 
-Opening the map’s waypoint panel fades it in briefly. A ring marks the waypoint after jumping to it, and nearby points in the current view use a short camera glide. Turn on **Reduce map motion** in World map settings to disable these effects and the map opening fade.
+Opening the map's waypoint panel fades it in briefly, and the map's own opening fade is on by default. A ring marks the waypoint after jumping to it, and nearby points in the current view use a short camera glide. Saving a waypoint, importing one from a link in chat or the clipboard, and receiving one shared to you pulses the same expanding ring over the new marker on the open map. Turn on **Reduce map motion** in World map settings to disable these effects and the map opening fade.
 
 The interface follows your game language and defaults to English. To use the release in English, choose **English (US)** in Minecraft's language settings. Saved waypoint names stay as entered.
 
 ## Install
 
-Version 0.2.0 targets **Horizon Nightly 2026-12-25 (`0342a42`)** and **Minecraft Java Edition 26.4.1**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/trailgrid_maps.hmod` inside the instance directory. Enable Kadir's Map and build native mods for that instance.
+Version 0.2.1 targets **Horizon Nightly 2026-12-25 (`0342a42`)** and **Minecraft Java Edition 26.4.1**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/trailgrid_maps.hmod` inside the instance directory. Enable Kadir's Map and build native mods for that instance.
 
 Use 0.1.28 for the Horizon **Latest** channel build of 2026-12-19 (`c666da0`, Minecraft 26.3), 0.1.26 or 0.1.27 for Horizon Nightly 2026-12-13 (`7ec3f5b`), [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Updates use the same mod ID and data directory.
 

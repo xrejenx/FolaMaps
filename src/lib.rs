@@ -163,7 +163,7 @@ impl Hooks for Mod {
             ("map_update_chunks",true),
             ("map_fast_writes",false),
             ("map_server_radius",false),
-            ("map_open_animation",false),
+            ("map_open_animation",true),
             ("world_reduce_motion",false),
             ("world_exploration_overlay",false),
             ("minimap_compass_front",true),

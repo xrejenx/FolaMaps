@@ -4811,8 +4811,13 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
     if let Some(point) = runtime::take_shared_waypoint()
         && point.world == state.world
     {
+        // Pulse the ring animation on the open map for the imported point.
+        let pulse = Spot { dimension: point.dimension, x: point.x, z: point.z, key: point.key() };
         let message = match controller.merge_waypoints(&state.world,vec![point]) {
-            Ok(_) => tr("Waypoint imported", "Метка импортирована", "Repère importé", "Marcador importado", "Wegpunkt importiert").to_owned(),
+            Ok(_) => {
+                state.waypoint_pulse = Some((pulse, Instant::now()));
+                tr("Waypoint imported", "Метка импортирована", "Repère importé", "Marcador importado", "Wegpunkt importiert").to_owned()
+            }
             Err(error) => error,
         };
         state.notice = Some((message,Instant::now()));
@@ -9700,10 +9705,16 @@ fn perform_waypoint_share(game: &Game<'_>, state: &mut State, index: usize) {
         let controller = runtime::initialize(game.native_data_dir(runtime::MOD_ID));
         let dimension = game.native_player().map_or(Dimension::Overworld, |player| Dimension::from_id(player.dimension));
         let message = match runtime::receive_shared_waypoint(&clipboard, &state.world, dimension) {
-            Some(point) => match controller.merge_waypoints(&state.world, vec![point]) {
-                Ok(_) => tr("Waypoint imported", "Метка импортирована", "Repère importé", "Marcador importado", "Wegpunkt importiert").to_owned(),
-                Err(error) => error,
-            },
+            Some(point) => {
+                let pulse = Spot { dimension: point.dimension, x: point.x, z: point.z, key: point.key() };
+                match controller.merge_waypoints(&state.world, vec![point]) {
+                    Ok(_) => {
+                        state.waypoint_pulse = Some((pulse, Instant::now()));
+                        tr("Waypoint imported", "Метка импортирована", "Repère importé", "Marcador importado", "Wegpunkt importiert").to_owned()
+                    }
+                    Err(error) => error,
+                }
+            }
             None => tr("No waypoint link in clipboard", "В буфере нет ссылки на метку", "Aucun lien de repère dans le presse-papiers", "No hay enlace en el portapapeles", "Kein Wegpunktlink in der Zwischenablage").to_owned(),
         };
         state.notice = Some((message, Instant::now()));
@@ -10044,7 +10055,7 @@ fn save_name(game: &Game<'_>, state: &mut State) {
         ));
     } else if let Some(target) = form.target {
         let biome = known_biome(game, target.dimension, [target.x, target.y, target.z]);
-        let saved = controller.add_waypoint(Waypoint {
+        let waypoint = Waypoint {
             world: state.world.clone(),
             dimension: target.dimension,
             x: target.x,
@@ -10063,7 +10074,18 @@ fn save_name(game: &Game<'_>, state: &mut State) {
             icon: runtime::WaypointIcon::Letter,
             biome,
             show_3d: true,
-        });
+        };
+        // The ring pulse animation finds the saved point by its key.
+        let pulse = Spot {
+            dimension: waypoint.dimension,
+            x: waypoint.x,
+            z: waypoint.z,
+            key: waypoint.key(),
+        };
+        let saved = controller.add_waypoint(waypoint);
+        if saved {
+            state.waypoint_pulse = Some((pulse, Instant::now()));
+        }
         state.notice = Some((
             if saved {
                 tr(
