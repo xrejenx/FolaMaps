@@ -1,6 +1,6 @@
 id = "trailgrid_maps"
 name = "Kadir's Map"
-version = "0.1.26"
+version = "0.1.28"
 description = "Explore with a configurable minimap, a persistent world map, waypoint groups, and entity radar."
 authors = ["Kadir (maintainer)"]
 license = "GPL-3.0-only"
@@ -12,8 +12,8 @@ capabilities = ["registries"]
 
 [native]
 game = "26.3"
-horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
-mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+horizon = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 [[native.module]]
 id="client"

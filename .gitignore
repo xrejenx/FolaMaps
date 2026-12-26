@@ -1,0 +1,4 @@
+# The pinned SDK, fetched and verified by `cargo horizon-mod check` (never committed or packed).
+.horizon/
+# Cargo build output.
+/target/
