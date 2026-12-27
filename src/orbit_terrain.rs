@@ -201,6 +201,10 @@ impl Meshing {
             visibility: ctx.tables.visibility.clone(), zoom: self.zoom, blend_radius: self.blend,
             smooth_lighting: self.smooth, cutout_leaves: self.cutout, opaque_ice: self.ice,
             translucent_layers: &self.translucent, leaf_culling: self.leaves,
+            // The mod's section geometry contributes nothing here: recorded columns carry no
+            // mod block entities, so the mesher gets the empty ModelData the game itself
+            // builds when no mods contribute (streaming.rs model_data_snapshot).
+            model_data: &[],
         };
         let region = horizon_client::mesher::borrow(&region);
         let meshes = (0..chunk.sections.len() as i32).map(|y| {
