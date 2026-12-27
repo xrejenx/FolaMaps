@@ -1,6 +1,6 @@
-# Kadir's Map
+# Fola Map
 
-Kadir's Map is a client-side Horizon mod with a configurable minimap, a world map that remembers explored terrain, a searchable waypoint list, and entity radar. Map data stays in your local Horizon profile, with separate caches for each world and server.
+Fola Map is a client-side Horizon mod with a configurable minimap, a world map that remembers explored terrain, a searchable waypoint list, and entity radar. Map data stays in your local Horizon profile, with separate caches for each world and server.
 
 The map, minimap, waypoint list, settings, radar editor and cache manager share the same interface. Active controls have a gold outline. A filled gold button marks the main action, and destructive confirmations are coral.
 
@@ -18,7 +18,7 @@ In **Y → Minimap → Change position**, drag the minimap or use the arrow keys
 
 In **Y → Radar → Radar categories**, open a category to edit its filters and styling. The first matching sibling takes priority. Right-click a field to clear its override. The Include and Exclude fields take Xaero selector lists, for example `["minecraft:zombie","player;Steve"]`. **Save and apply** stores a separate copy per settings profile. The imported Xaero file stays available.
 
-Enable radar icons to see textured 3D renderings of mob models, including their appearance variants and overlay layers. If you enable a resource pack with Xaero icon definitions in Horizon, Kadir's Map can also display `sprite`, `normal_sprite`, `outlined_sprite`, fixed `item`, and `dot` icons. Model definitions can select parts of Horizon's mob models and adjust the view. Custom Java variant methods are unavailable in Horizon.
+Enable radar icons to see textured 3D renderings of mob models, including their appearance variants and overlay layers. If you enable a resource pack with Xaero icon definitions in Horizon, Fola Map can also display `sprite`, `normal_sprite`, `outlined_sprite`, fixed `item`, and `dot` icons. Model definitions can select parts of Horizon's mob models and adjust the view. Custom Java variant methods are unavailable in Horizon.
 
 In **N → Select multiple**, click waypoints or select the current search results. You can move the selection to another group, change visibility and 3D markers, or confirm deletion. Use **Local / Global** on a row to control whether that waypoint follows the maximum 3D draw distance. **Open in chat** fills in a Xaero-compatible link for you to review and send. At large GUI scales, open **Share** to access the copy, paste, and chat actions.
 
@@ -44,7 +44,7 @@ In **M → Server worlds**, choose an existing map or create a named one to chan
 
 The defaults are **K** to create a waypoint and **N** to open the list. Horizon uses **B** for its emote wheel, and Freecam+ uses **U**. You can change the map shortcuts in Controls.
 
-Automatic death skulls appear at the death block after you respawn. For the first 45 seconds the skull pulses red on the world map, minimap, and in-world overlay. Zoom in to the death point on the world map to replay a short scatter of nearby drops the client saw. The replay is available for five minutes after respawning. Reduce map motion makes the highlight and the item spread static. Kadir's Map uses the server position when available and remembers the position from the death packet otherwise. In **M → Last death**, click to center the map or right-click to toggle navigation. The in-world indicator shows direction, horizontal distance and elevation difference and stops when you get within four blocks. Use a skull's context menu to track that death or replay the item scatter while the drop snapshot is available. **/mapdeaths** shows the last ten saved entries from that world. New profiles retain points until you delete them. An optional waypoint setting can remove a point after you leave its area and return.
+Automatic death skulls appear at the death block after you respawn. For the first 45 seconds the skull pulses red on the world map, minimap, and in-world overlay. Zoom in to the death point on the world map to replay a short scatter of nearby drops the client saw. The replay is available for five minutes after respawning. Reduce map motion makes the highlight and the item spread static. Fola Map uses the server position when available and remembers the position from the death packet otherwise. In **M → Last death**, click to center the map or right-click to toggle navigation. The in-world indicator shows direction, horizontal distance and elevation difference and stops when you get within four blocks. Use a skull's context menu to track that death or replay the item scatter while the drop snapshot is available. **/mapdeaths** shows the last ten saved entries from that world. New profiles retain points until you delete them. An optional waypoint setting can remove a point after you leave its area and return.
 
 Right-click the map for **Export area from here**, then click the opposite corner to write one PNG. Press **Esc** or right-click again to cancel. The **Exploration overlay** shades gaps in the cached terrain on the 2D world map. Save scans show the number of processed regions while they run.
 
@@ -54,7 +54,7 @@ The interface follows your game language and defaults to English. To use the rel
 
 ## Install
 
-Version 0.1.26 targets **Horizon Nightly 2026-11-22 (`f1bb66f`)** and **Minecraft Java Edition 26.3**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/trailgrid_maps.hmod` inside the instance directory. Enable Kadir's Map and build native mods for that instance.
+Version 0.1.26 targets **Horizon Nightly 2026-11-22 (`f1bb66f`)** and **Minecraft Java Edition 26.3**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/trailgrid_maps.hmod` inside the instance directory. Enable Fola Map and build native mods for that instance.
 
 Use [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Updates use the same mod ID and data directory.
 
@@ -64,14 +64,14 @@ On multiplayer maps, click the grid icon beside **Server worlds** to show or hid
 
 ## Copy maps and waypoints from a previous build
 
-Close the game and use a profile with only one mapping mod enabled. Kadir's Map has its own mod ID and data directory. Before opening a world with it, copy the contents of `horizon-mods/.horizon-mod-data/minimap_worldmap_waypoints_reworked/` to `horizon-mods/.horizon-mod-data/trailgrid_maps/` in the target profile. Keep the original directory as a backup. For an existing Trailgrid profile, back up both directories and copy selected files explicitly to avoid replacing newer data. Use the same save folder name or server address so the copied map and waypoints resolve to the same world. If Horizon reports the old mod ID as missing in a single-player save, choose **Back Up and Open** after checking that the list only names the old map mod. Rebind custom keys in the new profile as needed.
+Close the game and use a profile with only one mapping mod enabled. Fola Map has its own mod ID and data directory. Before opening a world with it, copy the contents of `horizon-mods/.horizon-mod-data/minimap_worldmap_waypoints_reworked/` to `horizon-mods/.horizon-mod-data/trailgrid_maps/` in the target profile. Keep the original directory as a backup. For an existing Trailgrid profile, back up both directories and copy selected files explicitly to avoid replacing newer data. Use the same save folder name or server address so the copied map and waypoints resolve to the same world. If Horizon reports the old mod ID as missing in a single-player save, choose **Back Up and Open** after checking that the list only names the old map mod. Rebind custom keys in the new profile as needed.
 
 The world map's import tools can also read supported waypoint, settings and cache formats from existing Xaero's Minimap and Xaero's World Map data. The Java mods themselves are separate products.
 
-To import modern settings, copy Xaero's `minimap` and `world-map` folders from `config/xaero` into the mod data folder's `xaero-config` directory. Keep `client.cfg` and `profiles` in each folder. Use **Import Xaero settings** from the world map's right-click menu. Review the source profile, settings and skipped entries, then choose **Apply** to change your settings. The importer reads the selected profile and supported client options, including the world-map PNG settings and disabled marker visibility. It also accepts the flat `minimap.cfg` and `worldmap.cfg` files used by earlier Kadir's Map versions.
+To import modern settings, copy Xaero's `minimap` and `world-map` folders from `config/xaero` into the mod data folder's `xaero-config` directory. Keep `client.cfg` and `profiles` in each folder. Use **Import Xaero settings** from the world map's right-click menu. Review the source profile, settings and skipped entries, then choose **Apply** to change your settings. The importer reads the selected profile and supported client options, including the world-map PNG settings and disabled marker visibility. It also accepts the flat `minimap.cfg` and `worldmap.cfg` files used by earlier Fola Map versions.
 
 ## Source and license
 
-Kadir's Map is maintained by Kadir (groznen95) and licensed under [GPL-3.0-only](LICENSE). See [NOTICE](NOTICE) and [LICENSE-MIT](LICENSE-MIT) for upstream attribution and license terms. The icon is original to Kadir's Map. The release package contains the Rust source and assets used by the launcher.
+Fola Map is maintained by Kadir (groznen95) and licensed under [GPL-3.0-only](LICENSE). See [NOTICE](NOTICE) and [LICENSE-MIT](LICENSE-MIT) for upstream attribution and license terms. The icon is original to Fola Map. The release package contains the Rust source and assets used by the launcher.
 
-Compatibility with existing data refers to [Xaero's Minimap](https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap) and [Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map) by Xaero. Kadir's Map is an independent project.
+Compatibility with existing data refers to [Xaero's Minimap](https://www.curseforge.com/minecraft/mc-mods/xaeros-minimap) and [Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map) by Xaero. Fola Map is an independent project.
