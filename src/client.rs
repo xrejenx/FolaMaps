@@ -4158,14 +4158,14 @@ pub(super) fn client_packet(
             );
         }
         Clientbound::Login(login) => {
-            observe_world_packet(&login.spawn);
+            observe_world_packet(game, &login.spawn);
             WAYSTONES.lock().unwrap_or_else(|error| error.into_inner()).clear();
             LOCATOR_WAYPOINTS.lock().unwrap_or_else(|error| error.into_inner()).clear();
             DEATH_CAPTURE.lock().unwrap_or_else(|error| error.into_inner())
                 .start(protocol_death(login.spawn.last_death.as_ref()));
         }
         Clientbound::Respawn(respawn) => {
-            observe_world_packet(&respawn.spawn);
+            observe_world_packet(game, &respawn.spawn);
             LOCATOR_WAYPOINTS.lock().unwrap_or_else(|error| error.into_inner()).clear();
             let Some(world) = game.map_client_state().as_ref().and_then(waypoint_identity) else { return; };
             // A dimension change retains entity data. An actual respawn can
@@ -4208,8 +4208,11 @@ pub(super) fn client_packet(
     }
 }
 
-fn observe_world_packet(spawn: &horizon_protocol::packets::play::SpawnInfo) {
-    let signal = runtime::ServerWorldSignal::new(&spawn.dimension, spawn.seed);
+fn observe_world_packet(game: &Game<'_>, spawn: &horizon_protocol::packets::play::SpawnInfo) {
+    // 26.4's spawn info carries no seed: an older server's adapter keeps the hashed biome
+    // seed on the session, which the game itself reads the same way (`level_state.rs`).
+    let seed = game.remote.as_ref().and_then(|remote| remote.session.biome_seed()).unwrap_or(0);
+    let signal = runtime::ServerWorldSignal::new(&spawn.dimension, seed);
     let mut state = state();
     if state.server_world_signal != signal {
         state.server_world_signal = signal;
