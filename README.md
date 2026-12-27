@@ -54,7 +54,7 @@ The interface follows your game language and defaults to English. To use the rel
 
 ## Install
 
-Version 0.1.26 targets **Horizon Nightly 2026-11-22 (`f1bb66f`)** and **Minecraft Java Edition 26.3**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/trailgrid_maps.hmod` inside the instance directory. Enable Fola Map and build native mods for that instance.
+Version 0.1.0 here ships five packages, one per Horizon build. The launcher can compile the native source of the **26.4.1** packages — **nightly-12-24** (`ee172b7`) and **nightly-12-25** (`0342a42`), which also serves the Stable channel for the week of Dec 21 — because those builds' game sources are pinned by Horizon's current signed releases list. The two **26.3** packages — **nightly-11-22** (`f1bb66f`) and **nightly-12-13** (`7ec3f5b`) — install and the game runs on them, but their native patch stage is currently refused with "`<build>` is a source Horizon's releases list doesn't pin": Horizon's download server has rotated the pinned source objects to the 26.4.1 builds, and a native build can only use a source the current signed list pins. A later Horizon list that pins those builds again would make both packages buildable unchanged; until then install a 26.4.1 package on current Horizon, or the matching historical launcher snapshot.
 
 Use [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Updates use the same mod ID and data directory.
 
