@@ -5447,7 +5447,7 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
         let fit_requested = large && std::mem::take(&mut state.orbit_fit);
         let wants_3d = large && map_covers_world(&state) && selected_layer == Layer::Surface
             && selected == dimension && game.map_option("world_relief") == Some(1)
-            && !game.studio.flying() && game.screenshot_sequence.is_none();
+            && !game.replay.playing() && game.screenshot_sequence.is_none();
         if wants_3d {
             let wide = view.span[0].max(view.span[1]);
             let min_zoom = if game.map_option("world_unlimited_zoom_in") == Some(1) { 0.0125 } else { 0.025 };
@@ -9291,7 +9291,7 @@ fn map_covers_world(state: &State) -> bool {
 
 pub(super) fn map_orbit_camera(game: &Game<'_>) -> Option<maps::WorldCamera> {
     if !game.map_on(runtime::MOD_ID) || game.mod_screen() != Some(runtime::MOD_ID)
-        || game.studio.flying() || game.screenshot_sequence.is_some()
+        || game.replay.playing() || game.screenshot_sequence.is_some()
     {
         return None;
     }
