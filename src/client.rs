@@ -5236,7 +5236,12 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
                 use horizon_client::chunk_map::ChunkMembershipDelta;
                 for (_, delta) in deltas {
                     match delta {
-                        ChunkMembershipDelta::Added(pos) => {
+                        // A returned column is a live column back from a region transfer
+                        // (ChunkMap::take_back): resident again, like a fresh arrival — the
+                        // game's own consumers (creaking.rs, ready_columns.rs) treat the two
+                        // the same. Only the tick scheduler keeps them apart, for saved-ticks
+                        // bookkeeping this set does not do.
+                        ChunkMembershipDelta::Added(pos) | ChunkMembershipDelta::Returned(pos) => {
                             state.chunk_keys.insert(pos);
                         }
                         ChunkMembershipDelta::Removed(pos) => {
