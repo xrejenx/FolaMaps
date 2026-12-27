@@ -36,9 +36,11 @@ use std::cell::RefCell;
 
 use mod_api::text::{TextClick, TextStyle};
 use mod_api::{
-    ClientHost, Command, Flow, Hooks, KeyRegistration, Minimap, MinimapMarker, Registrar,
+    ClientHost, Command, Flow, Hooks, KeyRegistration, Minimap, Registrar,
     RegistrationContext, SettingSpec, Text,
 };
+#[cfg(feature = "minimap-markers")]
+use mod_api::MinimapMarker;
 
 /// One remembered waypoint. In-memory only: the sandbox has no files, and the
 /// session is the natural lifetime for a marker list without a data folder.
@@ -200,6 +202,13 @@ impl Hooks for FolaMapsWasm {
     /// renderer shows the map. The first mod answering wins, so this edition
     /// stays quiet while the native Fola Maps runs beside it.
     fn minimap(&self, host: &dyn ClientHost, _event: &mut mod_api::MinimapEvent) -> Option<Minimap> {
+        // 26.3 (sdk-26-3): no loaded_mod_ids(); `on` answers the same
+        // question for the one id we care about.
+        #[cfg(feature = "sdk-26-3")]
+        if host.on("folamaps") {
+            return None;
+        }
+        #[cfg(not(feature = "sdk-26-3"))]
         if host.loaded_mod_ids().iter().any(|id| id == "folamaps") {
             return None;
         }
@@ -225,6 +234,10 @@ impl Hooks for FolaMapsWasm {
 
     /// Every frame the engine map is shown: contribute this session's
     /// waypoints as markers. The engine projects, clips and draws them.
+    /// Not built before the 12-25 SDK (feature minimap-markers): older
+    /// surfaces predate this hook, so waypoints live in /fola list, share
+    /// links and the chat Add action only.
+    #[cfg(feature = "minimap-markers")]
     fn minimap_markers(
         &self,
         _host: &dyn ClientHost,
@@ -468,14 +481,26 @@ impl Hooks for FolaMapsWasm {
         Flow::Continue
     }
 
-    /// Zoom, enlarge and north-lock keys, honouring the player's rebinding
-    /// through `key_mapping_matches`.
+    /// Zoom, enlarge and north-lock keys, honouring the player's rebinding:
+    /// `key_mapping_matches` on 26.4.1, and on 26.3 (sdk-26-3) the bound key
+    /// read back through `mod_key`, compared with the event's key.
     fn input_key(&self, host: &mut dyn ClientHost, event: &mut mod_api::InputKeyEvent<'_>) {
         if event.action != mod_api::KeyAction::Press {
             return;
         }
+        #[cfg(not(feature = "sdk-26-3"))]
         let matches = |host: &dyn ClientHost, id: &str| {
             host.key_mapping_matches("folamaps_wasm", id, event.key, event.modifiers)
+        };
+        #[cfg(feature = "sdk-26-3")]
+        let matches = |host: &dyn ClientHost, id: &str| {
+            // The event's `key` is the physical key name; `mod_key` returns
+            // the mapping's saved key (or its declared default). A mapping
+            // whose modifiers are not active does not match.
+            host.mod_key("folamaps_wasm", id)
+                .is_some_and(|(key, modifiers)| {
+                    key == event.key && modifiers.bits == event.modifiers
+                })
         };
         let (zoom_in, zoom_out, enlarge, north) = (
             matches(host, "zoom_in"),

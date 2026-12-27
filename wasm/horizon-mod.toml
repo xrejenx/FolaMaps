@@ -10,3 +10,4 @@ license = "GPL-3.0-only"
 api = "0.2"
 side = "client"
 capabilities = ["registries"]
+

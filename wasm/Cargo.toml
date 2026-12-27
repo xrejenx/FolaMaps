@@ -10,8 +10,21 @@ description = "Fola Maps (Wasm): the sandboxed WebAssembly edition of Fola Maps.
 # The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command.
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
 
+[features]
+# The minimap_markers hook landed in the 12-25 Nightly (0342a42): builds for
+# older SDKs (12-24 ee172b7 and the 26.3 pair) leave marker contribution out
+# - waypoints stay reachable through /fola list, share links and the Add
+# action. Enabled by default; the older builds pass --no-default-features.
+default = ["minimap-markers"]
+minimap-markers = []
+# The 26.3 SDKs (11-22 f1bb66f, 12-13 7ec3f5b) additionally predate
+# key_mapping_matches and (11-22 only) loaded_mod_ids; building against them
+# swaps in mod_key comparison and the on() check.
+sdk-26-3 = []
+
 [package.metadata.horizon]
 # The exact Horizon build this wasm mod was built against (the 12-25 Nightly).
+# The 26.3 builds pass --features sdk-26-3 and repin this (see VALIDATION.md).
 sdk = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 
 [workspace]
