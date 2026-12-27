@@ -1,6 +1,6 @@
-# Kadir's Map
+# Fola Maps
 
-Kadir's Map is a client-side Horizon mod with a configurable minimap, a world map that remembers explored terrain, a searchable waypoint list, and entity radar. Map data stays in your local Horizon profile, with separate caches for each world and server.
+Fola Maps is a client-side Horizon mod with a configurable minimap, a world map that remembers explored terrain, a searchable waypoint list, and entity radar. Map data stays in your local Horizon profile, with separate caches for each world and server. Fola Maps is this fork's continuation of Kadir's Map, restarting at version 0.1.0 under the new name and the new mod ID `fola_maps`.
 
 The map, minimap, waypoint list, settings, radar editor and cache manager share the same interface. Active controls have a gold outline. A filled gold button marks the main action, and destructive confirmations are coral.
 
@@ -54,9 +54,21 @@ The interface follows your game language and defaults to English. To use the rel
 
 ## Install
 
-Version 0.2.1 targets **Horizon Nightly 2026-12-25 (`0342a42`)** and **Minecraft Java Edition 26.4.1**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/fola_maps.hmod` inside the instance directory. Enable Kadir's Map and build native mods for that instance.
+Fola Maps 0.1.0 ships one package per Horizon build, each pinned to that exact build (native mods are exact-build: a package installs only on the Nightly it was built for, or on the Stable/Latest channel week that build serves). Pick the file that matches your game version:
 
-Use 0.1.28 for the Horizon **Latest** channel build of 2026-12-19 (`c666da0`, Minecraft 26.3), 0.1.26 or 0.1.27 for Horizon Nightly 2026-12-13 (`7ec3f5b`), [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Updates use the same mod ID and data directory.
+| Release file | Horizon build | Minecraft | Horizon Mixins |
+| --- | --- | --- | --- |
+| `FolaMaps-0.1.0-nightly-12-25-26.hmod` | Nightly 2026-12-25 (`0342a42`) | 26.4.1 | `4b21053` |
+| `FolaMaps-0.1.0-nightly-12-24-26.hmod` | Nightly 2026-12-24 (`ee172b7`) | 26.4.1 | `4b21053` |
+| `FolaMaps-0.1.0-nightly-12-13-26.hmod` | Nightly 2026-12-13 (`7ec3f5b`) | 26.3 | `e59da90` |
+| `FolaMaps-0.1.0-nightly-11-22-26.hmod` | Nightly 2026-11-22 (`f1bb66f`) | 26.3 | `e59da90` |
+| `FolaMaps-0.1.0-stable-Week-Of-Dec-21.hmod` | Stable channel, week of Dec 21 (serves `ee172b7`) | 26.4.1 | `4b21053` |
+
+The Stable channel's "week of Dec 21" build is the newest dated Nightly of that Monday-to-Sunday week, which is the 2026-12-24 build (`ee172b7`); its package is the 12-24 build under the Stable name. Horizon Launcher builds each native source `.hmod` with the signed SDK for its build. To install a package manually, put it at `horizon-native-mods/fola_maps.hmod` inside the instance directory, enable Fola Maps, and build native mods for that instance.
+
+There is no WebAssembly (sandboxed) build of Fola Maps: the mod's map, radar and camera work is implemented with ten `[[native.module]]` rows and 26 `[[native.mixin]]` rows in `horizon-mod.toml`, and the modding book's rule is that a mod carries native code or WebAssembly, never both — a wasm mod cannot declare `[native]` tables. `cargo horizon-mod build --wasm` on this project refuses with "native mod in wasm group", and rewriting the mod off the native route (dropping every mixin and module) would mean losing the features that need the game's real types and hot loops. So the 0.1.0 line stays native-only.
+
+Older upstream releases under the previous name remain available: 0.1.28 for the Horizon **Latest** channel build of 2026-12-19 (`c666da0`, Minecraft 26.3), 0.1.26 or 0.1.27 for Horizon Nightly 2026-12-13 (`7ec3f5b`), [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Fola Maps 0.1.0 uses the new mod ID `fola_maps` and its own data directory; the 12-13 and 11-22 packages above use the code of the 0.1.26 and 0.1.17 upstream states respectively, rebranded to Fola Maps. Updates use the same mod ID and data directory.
 
 Radar shows entities the client receives. Map teleport requires server permissions. On Horizon SMP the claim overlay can query `/claims` and `/claim info`; Waystones and Open Parties and Claims overlays depend on compatible data from the server. Version 0.1.7 was checked against the live Horizon SMP map and against separate test worlds on the same LAN address. See [VALIDATION](VALIDATION.md).
 

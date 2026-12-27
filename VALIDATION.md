@@ -1,4 +1,18 @@
-# Kadir's Map validation
+# Fola Maps validation
+
+## 0.1.0
+
+Fola Maps is this fork's rebrand of Kadir's Map: new mod ID `fola_maps`, new display name, version restarted at 0.1.0. Five packages were built and validated, one per Horizon build:
+
+- **nightly-12-25** (`0342a42`, Minecraft 26.4.1, Horizon Mixins `4b21053`), from this branch's tip (the 0.2.1 source set renamed to Fola Maps). `cargo horizon-mod check` fetched the signed `0342a42` SDK and compiled the crate against it; `cargo test` passed 149 tests with three optional benchmarks ignored; `cargo horizon-mod build` packed a package the package checker validated (format native-1/0342a42/4b21053). SHA-256 at validation: `998b985ef2023e1ed3b9ccad7f8b27d749f63a2da29c799856d1e0167fa13243`.
+- **nightly-12-24** (`ee172b7`, 26.4.1, `4b21053`), from the same source set with the pin moved by `cargo horizon-mod update --horizon ee172b7b26ebc080a62d0914363e5e3c4de68c84` (no breakage printed: the 0342a42 SDK-surface fix is additive for this mod). Check and package validation passed the same way (format native-1/ee172b7/4b21053).
+- **stable-Week-Of-Dec-21** (Stable channel, week of Dec 21): the launcher's Stable channel picks the newest dated Nightly of each Monday-to-Sunday week — for the week of Dec 21 that is the 2026-12-24 build `ee172b7` — so this channel is served by the 12-24 package under the Stable name. Format native-1/ee172b7/4b21053.
+- **nightly-12-13** (`7ec3f5b`, 26.3, `e59da90`), from the upstream 0.1.26 state (merge `c840937`) rebranded to Fola Maps 0.1.0 with its own pins kept. Check, build and package validation passed (format native-1/7ec3f5b/e59da90).
+- **nightly-11-22** (`f1bb66f`, 26.3, `e59da90`), from the upstream 0.1.17 state (`b4a6e81`) rebranded to Fola Maps 0.1.0 with its own pins kept (nine modules, 19 mixins at that state). Check, build and package validation passed (format native-1/f1bb66f/e59da90).
+
+WebAssembly check: `cargo horizon-mod build --wasm` on this project refuses with "native mod in wasm group". The modding book states a wasm mod cannot declare `[native]` tables and a mod carries native code or WebAssembly, never both; this mod's map, radar and camera work is built on ten `[[native.module]]` and 26 `[[native.mixin]]` rows, so no wasm variant of Fola Maps exists. A wasm pre-release (a proposed 0.1.1) was therefore not built.
+
+In-game visual review of the rebranded packages is pending the launcher's native build, as for 0.2.0/0.2.1.
 
 ## 0.2.1
 
