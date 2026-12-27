@@ -1,0 +1,17 @@
+[package]
+name = "folamaps-wasm"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-only"
+description = "Fola Maps (Wasm): the sandboxed WebAssembly edition of Fola Maps."
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+
+[package.metadata.horizon]
+# The exact Horizon build this wasm mod was built against (the 12-25 Nightly).
+sdk = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+
+[workspace]

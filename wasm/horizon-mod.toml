@@ -1,0 +1,12 @@
+id = "folamaps_wasm"
+name = "Fola Maps (Wasm)"
+version = "0.1.1"
+description = "The sandboxed WebAssembly edition of Fola Maps: the engine's minimap with your waypoints as markers, north lock, zoom keys, and Xaero-compatible waypoint links in chat."
+authors = ["xrejenx (fork maintainer)"]
+license = "GPL-3.0-only"
+# A wasm mod: one sandboxed mod.wasm, built with `cargo horizon-mod build --wasm`.
+# The game renders the minimap itself (the `minimap` hook) - no native code, no
+# trust prompt. Standalone: install it beside or instead of the native Fola Maps.
+api = "0.2"
+side = "client"
+capabilities = ["registries"]

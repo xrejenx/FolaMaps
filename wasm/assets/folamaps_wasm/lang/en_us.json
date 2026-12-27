@@ -1,0 +1,13 @@
+{
+  "folamaps_wasm.setting.corner": "Minimap corner",
+  "folamaps_wasm.value.corner.0": "Top left",
+  "folamaps_wasm.value.corner.1": "Top right",
+  "folamaps_wasm.value.corner.2": "Bottom left",
+  "folamaps_wasm.value.corner.3": "Bottom right",
+  "folamaps_wasm.setting.round": "Round minimap",
+  "folamaps_wasm.setting.clamp_markers": "Clamp waypoint markers to the rim",
+  "folamaps_wasm.key.north_up": "Lock map north-up",
+  "folamaps_wasm.key.zoom_in": "Zoom minimap in",
+  "folamaps_wasm.key.zoom_out": "Zoom minimap out",
+  "folamaps_wasm.key.enlarge": "Enlarge minimap"
+}

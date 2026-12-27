@@ -2,3 +2,5 @@
 .horizon/
 # Cargo build output.
 /target/
+wasm/target/
+wasm/mod.wasm
