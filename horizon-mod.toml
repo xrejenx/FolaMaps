@@ -204,17 +204,6 @@ helper = "src/menu_background.rs"
 bindings = [{name = "game", ty = "&crate::game::Game<'_>", value = "self"}, {name = "radius", ty = "&mut Option<f32>", value = "radius"}]
 
 [[native.mixin]]
-id = "map-menu-icon"
-target = "horizon_client::game::native_hooks::Game::list_native_mods"
-kind = "AFTER_CALL"
-selector = "rows.extend"
-ordinal = 0
-require = 1
-result = "()"
-helper = "src/menu_icon.rs"
-bindings = [{name = "game", ty = "&mut crate::game::Game<'_>", value = "self"}]
-
-[[native.mixin]]
 id = "world-camera-pose"
 target = "horizon_client::game::native_hooks::Game::native_camera_pose_now"
 kind = "HEAD"
