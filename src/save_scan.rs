@@ -63,7 +63,7 @@ pub(super) fn reader(
                     }
                     horizon_client::save::load_light(&nbt.tag, &mut chunk, shape.sky_light);
                     if let Err(error) = archive(dimension, &chunk) && !archive_warned {
-                        log::warn!("[fola_maps] Could not archive imported geometry: {error}");
+                        log::warn!("[folamaps] Could not archive imported geometry: {error}");
                         archive_warned = true;
                     }
                     let snapshot = Snapshot::saved(chunk, shape.min_y..shape.max_y(), air);

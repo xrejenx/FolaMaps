@@ -243,12 +243,12 @@ impl Geometry {
                             && last_error != Some(error.kind())
                         {
                             last_error = Some(error.kind());
-                            log::warn!("[fola_maps] Could not archive a world chunk: {error}");
+                            log::warn!("[folamaps] Could not archive a world chunk: {error}");
                         }
                     }
                     Job::Claims(path, json, revision) => {
                         if let Err(error) = runtime::write_preferences_file(&path, &json, revision) {
-                            log::warn!("[fola_maps] Could not retain surveyed claims: {error}");
+                            log::warn!("[folamaps] Could not retain surveyed claims: {error}");
                         }
                     }
                     Job::Mesh(key, ctx, meshing, region) => {

@@ -111,8 +111,8 @@ the table (the full 40 hex digits, exactly as the package's
    --version").
 
 7. **Install the mod package.** Put the `.hmod` at
-   `horizon-native-mods/fola_maps.hmod` inside the instance directory (the
-   mod ID of this fork is `fola_maps`), enable Fola Map for the instance, and
+   `horizon-native-mods/folamaps.hmod` inside the instance directory (the
+   mod ID of this fork is `folamaps` from 0.1.1; the 0.1.0 packages used `fola_maps`), enable Fola Map for the instance, and
    allow native code for the install when prompted.
 
 8. **Build native mods for the instance** — the same button you used for the

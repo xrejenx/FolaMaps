@@ -52,7 +52,7 @@ impl Hooks for Mod {
         event: &mut RegisterGuiLayersEvent<'_>,
     ) {
         event.layers.push(GuiLayer {
-            id: "fola_maps:background".into(),
+            id: "folamaps:background".into(),
             placement: GuiLayerPlacement::Below("minecraft:effects".into()),
         });
     }

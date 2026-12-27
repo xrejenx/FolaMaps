@@ -76,7 +76,7 @@ install made. The source is the official repository's content at that commit
 4. The `.hmod` of that date (`FolaMaps-0.1.0-nightly-11-22-26.hmod` or
    `FolaMaps-0.1.0-nightly-12-13-26.hmod` from this release) goes into your
    instance's `horizon-native-mods/` folder, and `horizon-mods.txt` gets
-   `mod.fola_maps:true` — the Mods page of the launcher does both when you
+   `mod.folamaps:true` (0.1.1's id; 0.1.0 used `mod.fola_maps:true`) — the Mods page of the launcher does both when you
    install it there.
 
 5. Build: either the launcher's own native-mods build for the instance (the

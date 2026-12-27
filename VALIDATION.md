@@ -1,5 +1,9 @@
 # Fola Maps validation
 
+## 0.1.1 (mod id change)
+
+The mod id changed from `fola_maps` (the 0.1.0 releases) to `folamaps`: the package checker refuses an id outside `[a-z0-9_]{1,64}`, so `FolaMaps` verbatim is not a valid mod id (`error: horizon-mod.toml: id "FolaMaps" is not [a-z0-9_]{1,64}`); `folamaps` is the closest valid form and the display name stays **Fola Maps**. The assets namespace moved with it (`assets/fola_maps/` → `assets/folamaps/`; the checker refuses files under a package's own old namespace), `runtime::MOD_ID` (and so the mod's data directory `.horizon-mod-data/folamaps/`), the GUI layer id `folamaps:background`, and the log prefixes followed. The Rust package name stays `FolaMaps` (Cargo normalizes the library crate to `fola_maps`, which the sources' `::fola_maps::` paths keep using). `cargo horizon-mod check` passed on the `0342a42` SDK with the renamed sources.
+
 ## 0.1.0
 
 Fola Maps is this fork's rebrand of Kadir's Map: new mod ID `fola_maps`, new display name, version restarted at 0.1.0. Five packages were built and validated, one per Horizon build:

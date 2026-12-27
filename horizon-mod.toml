@@ -1,4 +1,4 @@
-id = "fola_maps"
+id = "folamaps"
 name = "Fola Maps"
 version = "0.1.0"
 description = "Explore with a configurable minimap, a persistent world map, waypoint groups, and entity radar."
