@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use super::{Game, minimap_pages};
-use ::trailgrid_maps::{
+use ::fola_maps::{
     radar::resource_id,
     runtime::{profiling, maps::{AtlasPage, Coverage, Frame, RELIEF_HEIGHT_LIMIT, Tile}},
 };

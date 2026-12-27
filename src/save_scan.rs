@@ -3,7 +3,7 @@ use super::{
     Game, minimap_compat::Snapshot,
     reworked_maps::{LeafPalette, sample_chunk_tile},
 };
-use ::trailgrid_maps::runtime::{Dimension, maps::{self, Layer, SavedTiles}};
+use ::fola_maps::runtime::{Dimension, maps::{self, Layer, SavedTiles}};
 use horizon_client::chunk::LevelShape;
 use horizon_core::{nbt::Limits, position::ChunkPos};
 use horizon_world::region::RegionFile;
@@ -20,7 +20,7 @@ pub(super) fn reader(
         }
         std::env::current_dir().map_err(|error| error.to_string())?.join("saves").join(name)
     } else {
-        game.native_data_dir(::trailgrid_maps::runtime::MOD_ID).join("world-import")
+        game.native_data_dir(::fola_maps::runtime::MOD_ID).join("world-import")
     };
     let archive = super::map_orbit_terrain::import_archive(game, world);
     let resources = Arc::clone(&game.res);
@@ -63,7 +63,7 @@ pub(super) fn reader(
                     }
                     horizon_client::save::load_light(&nbt.tag, &mut chunk, shape.sky_light);
                     if let Err(error) = archive(dimension, &chunk) && !archive_warned {
-                        log::warn!("[trailgrid_maps] Could not archive imported geometry: {error}");
+                        log::warn!("[fola_maps] Could not archive imported geometry: {error}");
                         archive_warned = true;
                     }
                     let snapshot = Snapshot::saved(chunk, shape.min_y..shape.max_y(), air);

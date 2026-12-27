@@ -8,7 +8,7 @@ use super::{
         ui_field, ui_heading, ui_panel,
     },
 };
-use ::trailgrid_maps::{radar::Selector, runtime, xaero_settings};
+use ::fola_maps::{radar::Selector, runtime, xaero_settings};
 use horizon_client::hud::HudBatch;
 use serde_json::{Value, json};
 use std::{

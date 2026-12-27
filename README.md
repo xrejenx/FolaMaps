@@ -54,7 +54,7 @@ The interface follows your game language and defaults to English. To use the rel
 
 ## Install
 
-Version 0.2.1 targets **Horizon Nightly 2026-12-25 (`0342a42`)** and **Minecraft Java Edition 26.4.1**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/trailgrid_maps.hmod` inside the instance directory. Enable Kadir's Map and build native mods for that instance.
+Version 0.2.1 targets **Horizon Nightly 2026-12-25 (`0342a42`)** and **Minecraft Java Edition 26.4.1**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/fola_maps.hmod` inside the instance directory. Enable Kadir's Map and build native mods for that instance.
 
 Use 0.1.28 for the Horizon **Latest** channel build of 2026-12-19 (`c666da0`, Minecraft 26.3), 0.1.26 or 0.1.27 for Horizon Nightly 2026-12-13 (`7ec3f5b`), [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Updates use the same mod ID and data directory.
 
@@ -64,7 +64,7 @@ On multiplayer maps, click the grid icon beside **Server worlds** to show or hid
 
 ## Copy maps and waypoints from a previous build
 
-Close the game and use a profile with only one mapping mod enabled. Kadir's Map has its own mod ID and data directory. Before opening a world with it, copy the contents of `horizon-mods/.horizon-mod-data/minimap_worldmap_waypoints_reworked/` to `horizon-mods/.horizon-mod-data/trailgrid_maps/` in the target profile. Keep the original directory as a backup. For an existing Trailgrid profile, back up both directories and copy selected files explicitly to avoid replacing newer data. Use the same save folder name or server address so the copied map and waypoints resolve to the same world. If Horizon reports the old mod ID as missing in a single-player save, choose **Back Up and Open** after checking that the list only names the old map mod. Rebind custom keys in the new profile as needed.
+Close the game and use a profile with only one mapping mod enabled. Kadir's Map has its own mod ID and data directory. Before opening a world with it, copy the contents of `horizon-mods/.horizon-mod-data/minimap_worldmap_waypoints_reworked/` to `horizon-mods/.horizon-mod-data/fola_maps/` in the target profile. Keep the original directory as a backup. For an existing Trailgrid profile, back up both directories and copy selected files explicitly to avoid replacing newer data. Use the same save folder name or server address so the copied map and waypoints resolve to the same world. If Horizon reports the old mod ID as missing in a single-player save, choose **Back Up and Open** after checking that the list only names the old map mod. Rebind custom keys in the new profile as needed.
 
 The world map's import tools can also read supported waypoint, settings and cache formats from existing Xaero's Minimap and Xaero's World Map data. The Java mods themselves are separate products.
 

@@ -4,7 +4,7 @@ use super::Game;
 use super::minimap_compat::MapAccess;
 use super::{map_orbit_terrain::Geometry, map_terrain_detail};
 use runtime::{Language, language, tr};
-use ::trailgrid_maps::map_claims::{self, Claim};
+use ::fola_maps::map_claims::{self, Claim};
 
 macro_rules! localized_format {
     ($en:literal, $ru:literal, $fr:literal, $es:literal, $de:literal $(, $arg:expr)* $(,)?) => {
@@ -18,7 +18,7 @@ macro_rules! localized_format {
     };
 }
 
-use ::trailgrid_maps::runtime::{
+use ::fola_maps::runtime::{
     self as runtime, Dimension, Waypoint,
     maps::{self, CLOSE_ZOOM, Layer, Portal, View},
 };
@@ -509,16 +509,16 @@ struct State {
     claim_snapshot: Option<String>,
     last_claim_survey: Option<(map_claims::Chunk, Instant)>,
     opac: super::minimap_providers::OpenPac,
-    info_displays: Option<Vec<::trailgrid_maps::xaero_settings::InfoDisplay>>,
+    info_displays: Option<Vec<::fola_maps::xaero_settings::InfoDisplay>>,
     notice: Option<(String, Instant)>,
     export: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
     waypoint_import: Option<std::sync::mpsc::Receiver<Result<usize, String>>>,
     cache_import: Option<std::sync::mpsc::Receiver<Result<usize, String>>>,
     scan_regions: Option<Arc<std::sync::atomic::AtomicUsize>>,
     export_corner: Option<(Dimension, Layer, [i32; 2])>,
-    import_preview: Option<::trailgrid_maps::xaero_settings::Import>,
+    import_preview: Option<::fola_maps::xaero_settings::Import>,
     confirm_settings_import: bool,
-    settings_import: Option<std::sync::mpsc::Receiver<std::io::Result<::trailgrid_maps::xaero_settings::Import>>>,
+    settings_import: Option<std::sync::mpsc::Receiver<std::io::Result<::fola_maps::xaero_settings::Import>>>,
     xaero_radar_enabled: Option<bool>,
     xaero_profile: Option<String>,
     map_items: [Option<String>;2],
@@ -1876,7 +1876,7 @@ fn configured_teleport(
     } else {
         ("tp_map","tp @s {x} {y} {z}")
     };
-    use ::trailgrid_maps::xaero_settings;
+    use ::fola_maps::xaero_settings;
     let directory=game.native_data_dir(runtime::MOD_ID);
     let profile=xaero_settings::active_profile(&directory);
     let templates=xaero_settings::teleport_commands(&xaero_settings::commands_directory(&directory,profile.as_deref())).unwrap_or_default();
@@ -1929,7 +1929,7 @@ fn perform_menu(game: &Game<'_>, state: &mut State, menu: Menu, action: MenuActi
         }
         MenuAction::ReloadRadarRules => {
             let directory = game.native_data_dir(runtime::MOD_ID);
-            let message = match ::trailgrid_maps::radar::load_rules(&directory, true) {
+            let message = match ::fola_maps::radar::load_rules(&directory, true) {
                 Ok((loaded, skipped)) => localized_format!(
                     "Radar rules {} · skipped {} · radar-rules.txt", "Правил радара {} · пропущено {} · radar-rules.txt",
                     "Règles radar {} · ignorées {} · radar-rules.txt", "Reglas {} · omitidas {} · radar-rules.txt",
@@ -1945,7 +1945,7 @@ fn perform_menu(game: &Game<'_>, state: &mut State, menu: Menu, action: MenuActi
             let next=action==MenuAction::NextXaeroProfile;
             let (send, reply) = std::sync::mpsc::channel();
             let worker = std::thread::Builder::new().name("map-settings-import".into()).spawn(move || {
-                let _ = send.send(::trailgrid_maps::xaero_settings::read_active(&source,next));
+                let _ = send.send(::fola_maps::xaero_settings::read_active(&source,next));
             });
             match worker {
                 Ok(_) => state.settings_import = Some(reply),
@@ -2085,7 +2085,7 @@ fn perform_menu(game: &Game<'_>, state: &mut State, menu: Menu, action: MenuActi
                 && (1..=16).contains(&name.len())
                 && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
             {
-                use ::trailgrid_maps::xaero_settings;
+                use ::fola_maps::xaero_settings;
                 let directory = game.native_data_dir(runtime::MOD_ID);
                 let profile = xaero_settings::active_profile(&directory);
                 let commands = xaero_settings::teleport_commands(&xaero_settings::commands_directory(&directory, profile.as_deref())).unwrap_or_default();
@@ -2152,7 +2152,7 @@ fn perform_menu(game: &Game<'_>, state: &mut State, menu: Menu, action: MenuActi
 }
 
 fn xaero_cache_reader(game: &Game<'_>) -> maps::ReadXaeroRegion {
-    use ::trailgrid_maps::xaero_cache as xaero;
+    use ::fola_maps::xaero_cache as xaero;
     use horizon_core::nbt::{self, Tag};
     use std::io::{self, Read};
     let resources = Arc::clone(&game.res);
@@ -4744,7 +4744,7 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
             && game.mod_screen() == Some(runtime::MOD_ID);
         runtime::set_text_input(false);
         let next = state.session + 1;
-        if let Err(error) = ::trailgrid_maps::radar::load_rules(&game.native_data_dir(runtime::MOD_ID), false) {
+        if let Err(error) = ::fola_maps::radar::load_rules(&game.native_data_dir(runtime::MOD_ID), false) {
             eprintln!("[{}] Radar rules: {error}", runtime::MOD_ID);
         }
         let slime_seed = if game.integrated.is_some() {
@@ -4770,7 +4770,7 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
             map_panel_scroll: if keep_panel { state.map_panel_scroll } else { 0 },
             opac: if same_server { std::mem::take(&mut state.opac) } else { Default::default() },
             slime_seed,
-            xaero_profile: ::trailgrid_maps::xaero_settings::active_profile(&game.native_data_dir(runtime::MOD_ID)),
+            xaero_profile: ::fola_maps::xaero_settings::active_profile(&game.native_data_dir(runtime::MOD_ID)),
             pending_command: (official_smp(game)
                 && (game.map_option("minimap_claims") != Some(0)
                     || game.map_option("world_claims") != Some(0)
@@ -4797,13 +4797,13 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
                 .ok().flatten()?;
             super::minimap_compat::xaero_radar_categories(&source, &mut Vec::new())
         }).flatten();
-        use ::trailgrid_maps::xaero_settings;
+        use ::fola_maps::xaero_settings;
         let directory=game.native_data_dir(runtime::MOD_ID);
         let item_config=xaero_settings::commands_directory(&directory,state.xaero_profile.as_deref());
         let values=xaero_settings::teleport_commands(&item_config).unwrap_or_default();
         state.map_items=["minimap_item","map_item"].map(|key|values.get(key)
             .filter(|item|item.as_str()!="-").cloned());
-        ::trailgrid_maps::radar::use_imported(categories);
+        ::fola_maps::radar::use_imported(categories);
         let info_directory = xaero_settings::profile_directory(&directory, state.xaero_profile.as_deref());
         state.info_displays = xaero_settings::read_info_display(&info_directory).ok().flatten();
         state.xaero_radar_enabled = Some(enabled);
@@ -6270,7 +6270,7 @@ fn draw_chunk_grid(game: &Game<'_>, batch: &mut HudBatch, state: &State, view: &
 }
 
 pub(super) fn tick_radar(game: &Game<'_>) {
-    use ::trailgrid_maps::radar::{self, Facts};
+    use ::fola_maps::radar::{self, Facts};
     if !game.native_window() || game.is_logical_server() || !game.map_on(runtime::MOD_ID) {
         return;
     }
@@ -6334,7 +6334,7 @@ pub(super) fn tick_radar(game: &Game<'_>) {
     });
 }
 
-fn radar_icon(game: &Game<'_>, batch: &mut HudBatch, mob: Option<&horizon_client::mobs::Mob>, dot: &::trailgrid_maps::radar::Dot, dst: [f32;4], opacity: u32) -> bool {
+fn radar_icon(game: &Game<'_>, batch: &mut HudBatch, mob: Option<&horizon_client::mobs::Mob>, dot: &::fola_maps::radar::Dot, dst: [f32;4], opacity: u32) -> bool {
     if let Some(drawn) = super::minimap_radar_icons::render(game, batch, mob, &dot.kind, dst, opacity) {
         return drawn;
     }
@@ -6390,7 +6390,7 @@ fn radar_uv_area(face: &horizon_client::mobs::Polygon) -> f32 {
 }
 
 fn draw_radar(game: &Game<'_>, batch: &mut HudBatch, view: &View, rect: [f32; 4], round: bool, after_frame: bool) {
-    let Some(radar) = ::trailgrid_maps::radar::snapshot() else { return };
+    let Some(radar) = ::fola_maps::radar::snapshot() else { return };
     if radar.dimension != view.dimension.id() || (view.large && !radar.world_map) { return; }
     let dots = radar.dots.iter().filter(|dot| !view.large && dot.over_frame == after_frame || view.large && !after_frame);
     let mobs: horizon_client::fast_hash::FxHashMap<_,_> = if radar.smooth || dots.clone().any(|dot| dot.icon) {
@@ -6495,7 +6495,7 @@ fn draw_locator_waypoints(game: &Game<'_>, batch: &mut HudBatch, view: &View, re
     if !enabled || !game.native_player().is_some_and(|player| player.dimension == view.dimension.id()) {
         return;
     }
-    let visible_radar = ::trailgrid_maps::radar::snapshot()
+    let visible_radar = ::fola_maps::radar::snapshot()
         .filter(|radar| !view.large || radar.world_map);
     for point in LOCATOR_WAYPOINTS.lock().unwrap_or_else(|error| error.into_inner()).iter() {
         if let WaypointId::Uuid(uuid) = point.id
@@ -8695,12 +8695,12 @@ fn import_preview_buttons(rect: [f32; 4]) -> [[f32; 4]; 2] {
     [[x + 10., y + h - 25., 85., 18.], [x + w - 95., y + h - 25., 85., 18.]]
 }
 
-fn import_preview_rows(import: &::trailgrid_maps::xaero_settings::Import) -> usize {
+fn import_preview_rows(import: &::fola_maps::xaero_settings::Import) -> usize {
     import.settings.len() + import.commands.len() + import.unsupported.len()
 }
 
 fn draw_import_preview(
-    game: &Game<'_>, batch: &mut HudBatch, import: &::trailgrid_maps::xaero_settings::Import,
+    game: &Game<'_>, batch: &mut HudBatch, import: &::fola_maps::xaero_settings::Import,
     scroll: usize, applying: bool,
 ) {
     game.native_fill(batch, [0., 0., batch.width, batch.height], UI_SCRIM);
@@ -9575,7 +9575,7 @@ fn menu_target_at(
     let rough = coverage.lod_sample(state.selected, frame.view.layer, block);
     let height_approximate = height.is_none() && rough.is_some();
     let height = height.or_else(|| rough.map(|p| p.height));
-    let radar_player = ::trailgrid_maps::radar::snapshot()
+    let radar_player = ::fola_maps::radar::snapshot()
         .filter(|radar| radar.world_map && radar.dimension == frame.view.dimension.id())
         .and_then(|radar| radar.dots.iter().filter_map(|dot| {
             game.remote_player_name(dot.entity_id)?;

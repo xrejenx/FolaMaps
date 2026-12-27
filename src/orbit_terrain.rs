@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use super::Game;
-use ::trailgrid_maps::runtime::{self, Dimension};
+use ::fola_maps::runtime::{self, Dimension};
 use horizon_client::{
     chunk::{Chunk, LevelShape},
     mesher::{Mesher, SectionMesh},
@@ -239,12 +239,12 @@ impl Geometry {
                             && last_error != Some(error.kind())
                         {
                             last_error = Some(error.kind());
-                            log::warn!("[trailgrid_maps] Could not archive a world chunk: {error}");
+                            log::warn!("[fola_maps] Could not archive a world chunk: {error}");
                         }
                     }
                     Job::Claims(path, json, revision) => {
                         if let Err(error) = runtime::write_preferences_file(&path, &json, revision) {
-                            log::warn!("[trailgrid_maps] Could not retain surveyed claims: {error}");
+                            log::warn!("[fola_maps] Could not retain surveyed claims: {error}");
                         }
                     }
                     Job::Mesh(key, ctx, meshing, region) => {

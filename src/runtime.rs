@@ -16,8 +16,8 @@ use std::{
     thread::{self, JoinHandle},
 };
 
-pub const MOD_ID: &str = "trailgrid_maps";
-pub const MOD_TITLE: &str = "Kadir's Map";
+pub const MOD_ID: &str = "fola_maps";
+pub const MOD_TITLE: &str = "Fola Maps";
 pub const WORLD_MAP_KEY: &str = "world_map";
 pub const WORLD_MAP_DEFAULT: &str = "key.keyboard.m";
 pub const WAYPOINTS_KEY: &str = "waypoints";

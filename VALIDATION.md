@@ -160,6 +160,6 @@ The map and Freecam+ 2.0.5 built together on macOS Apple Silicon against Minecra
 
 Both release archives passed the native package checker. The test profile opened the existing world and loaded the map. The camera changed its view while the player stood still, and the second U press restored the normal view. All four existing camera runtime tests passed.
 
-The main profile reached the title screen after installation. Options → Mods displayed **Kadir's Map** with the new pixel-art icon and **Freecam+ 2.0.5** with its Russian display name and icon. All files in the original map data directory matched their pre-install hashes. The mod ID remains `trailgrid_maps`.
+The main profile reached the title screen after installation. Options → Mods displayed **Kadir's Map** with the new pixel-art icon and **Freecam+ 2.0.5** with its Russian display name and icon. All files in the original map data directory matched their pre-install hashes. The mod ID remains `fola_maps`.
 
 Multiplayer was outside these checks.

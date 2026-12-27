@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use super::{Game, minimap_pages};
-use ::trailgrid_maps::radar::resource_id;
+use ::fola_maps::radar::resource_id;
 use horizon_client::{
     hud::{self, HudBatch, pictures::Picture},
     mobs::{Mob, Part, render as models},
