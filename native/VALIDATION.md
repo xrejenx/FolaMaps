@@ -1,9 +1,27 @@
 # Fola Maps validation
 
-## 0.1.1 (mod id change)
+## 0.1.1
 
-The mod id changed from `fola_maps` (the 0.1.0 releases) to `folamaps`: the package checker refuses an id outside `[a-z0-9_]{1,64}`, so `FolaMaps` verbatim is not a valid mod id (`error: horizon-mod.toml: id "FolaMaps" is not [a-z0-9_]{1,64}`); `folamaps` is the closest valid form and the display name stays **Fola Maps**. The assets namespace moved with it (`assets/fola_maps/` → `assets/folamaps/`; the checker refuses files under a package's own old namespace), `runtime::MOD_ID` (and so the mod's data directory `.horizon-mod-data/folamaps/`), the GUI layer id `folamaps:background`, and the log prefixes followed. The Rust package name stays `FolaMaps` (Cargo normalizes the library crate to `fola_maps`, which the sources' `::fola_maps::` paths keep using). `cargo horizon-mod check` passed on the `0342a42` SDK with the renamed sources.
+The 0.1.1 packages add the four Horizon builds released on Dec 27 and Dec 28 — `050b304` and `32847fd` (Dec 27), `0ee5716` and `a397cae` (Dec 28), all Minecraft 26.4.1 — and refresh the 12-24, 12-25, Stable, 12-13 and 11-22 packages.
 
+The mod id changed from `fola_maps` (the 0.1.0 releases) to `folamaps`: the package checker refuses an id outside `[a-z0-9_]{1,64}`, so `FolaMaps` verbatim is not a valid mod id (`error: horizon-mod.toml: id "FolaMaps" is not [a-z0-9_]{1,64}`); `folamaps` is the closest valid form and the display name stays **Fola Maps**. The assets namespace moved with it (`assets/fola_maps/` → `assets/folamaps/`; the checker refuses files under a package's own old namespace), `runtime::MOD_ID` (and so the mod's data directory `.horizon-mod-data/folamaps/`), the GUI layer id `folamaps:background`, and the log prefixes followed. The Rust package name stays `FolaMaps` (Cargo normalizes the library crate to `fola_maps`, which the sources' `::fola_maps::` paths keep using). The 26.3 packages keep the 0.1.0 `fola_maps` id and data directory, so existing 26.3 profiles keep their maps.
+
+The new logo is the Fola Maps wordmark with the mod's gold waypoint ring pulse. `native/icon.png` is a 386×386 APNG (18 stored frames, 1.40 s loop, 175,700 bytes) and `native/icon.svg` carries the same pulse in SMIL. Both files are mode 644; the previous commit had marked them executable, which made the package checker refuse the project with `icon.png: unsupported executable file in a content mod`.
+
+The WebAssembly edition was removed. The mod's map, radar and camera work is built on ten `[[native.module]]` and up to 26 `[[native.mixin]]` rows per build, and a Horizon mod carries native code or WebAssembly, never both; the wasm packages were never a working port. No wasm package ships in 0.1.1.
+
+Build and package validation (cargo-horizon-mod 0.1.0, Rust 1.99.1). Every 26.4.1 package was built from `native/` against its build's signed SDK, and every package passed `cargo horizon-mod check <file>` after the build:
+
+- **nightly-12-28-a397cae** (`a397cae`, 26.4.1, mixins `4b21053`): source check clean; package format native-1/a397cae/4b21053; 574,716 bytes; SHA-256 `fea64dbffee45b4473c6fe64fb3a17a89e54915eee23d448cfee1c48609f767f`.
+- **nightly-12-28-0ee5716** (`0ee5716`, 26.4.1): source check clean; package format native-1/0ee5716/4b21053; 574,717 bytes; SHA-256 `0047ecc50ca88e620eaa4710cc7aaaff14c84b2c170760e814a05db635791f25`.
+- **nightly-12-27-32847fd** (`32847fd`, 26.4.1): source check clean; package format native-1/32847fd/4b21053; 574,719 bytes; SHA-256 `0658fb0c0be96ce071c66fc8cc89a680e6368fc19f1530ccb494efbd0f682b9b`.
+- **nightly-12-27-050b304** (`050b304`, 26.4.1): source check clean; package format native-1/050b304/4b21053; 574,716 bytes; SHA-256 `dbf5f06bcd1c4b927b6a0fd09eb5bceb4804fa3b26cc524951d91959095bfb3b`.
+- **nightly-12-25** (`0342a42`, 26.4.1): package format native-1/0342a42/4b21053; 574,658 bytes; SHA-256 `dc25e0da11d006cee1460c3934c0317a30b8f0eb3b3d69be76e0d1b78152cf0e`.
+- **nightly-12-24** (`ee172b7`, 26.4.1): package format native-1/ee172b7/4b21053; 574,657 bytes; SHA-256 `07b66320ec43f47b83685bcdd71cc065178e7cf2b96d6bd6eaed07e0faed3dda`. The **stable-Week-Of-Dec-21** package is this same build under the Stable name, byte for byte.
+- **nightly-12-13** (`7ec3f5b`, 26.3, mixins `e59da90`): the 0.1.0 source, which predates the 26.4.1 game changes, refreshed to 0.1.1 with the new static logo and the 0.1.1 README; package format native-1/7ec3f5b/e59da90; 424,937 bytes; SHA-256 `47f54d28a2bcf14ca5dad2dae75cba846af3e2ca4bce9183ea063be167f421cd`.
+- **nightly-11-22** (`f1bb66f`, 26.3, mixins `e59da90`): same route; package format native-1/f1bb66f/e59da90; 385,940 bytes; SHA-256 `4dec754a9800e7b5d3e35d5d9bf9b4794e58a4c645c8c338da3e2628f61575f7`.
+
+The 26.3 packages keep a static icon because their package format predates the animated icon; the 26.4.1 packages use the APNG. In-game visual review on the four new builds is pending the launcher's native build; the source and package checks above are the reproducible gate.
 
 ## 0.1.0
 
@@ -15,7 +33,7 @@ Fola Maps is this fork's rebrand of Kadir's Map: new mod ID `fola_maps`, new dis
 - **nightly-12-13** (`7ec3f5b`, 26.3, `e59da90`), from the upstream 0.1.26 state (merge `c840937`) rebranded to Fola Maps 0.1.0 with its own pins kept. Check, build and package validation passed (format native-1/7ec3f5b/e59da90).
 - **nightly-11-22** (`f1bb66f`, 26.3, `e59da90`), from the upstream 0.1.17 state (`b4a6e81`) rebranded to Fola Maps 0.1.0 with its own pins kept (nine modules, 19 mixins at that state). Check, build and package validation passed (format native-1/f1bb66f/e59da90).
 
-WebAssembly check: `cargo horizon-mod build --wasm` on this project refuses with "native mod in wasm group". The modding book states a wasm mod cannot declare `[native]` tables and a mod carries native code or WebAssembly, never both; this mod's map, radar and camera work is built on ten `[[native.module]]` and up to 26 `[[native.mixin]]` rows per build (25 on 12-25 after the fix below), so no wasm variant of Fola Maps exists. A wasm pre-release (a proposed 0.1.1) was therefore not built.
+WebAssembly: no wasm variant of Fola Maps exists. The mod's map, radar and camera work is built on ten `[[native.module]]` and up to 26 `[[native.mixin]]` rows per build (25 on 12-25 after the fix below), and a Horizon mod carries native code or WebAssembly, never both. The wasm edition added after 0.1.0 was removed in 0.1.1.
 
 Launcher build fix (map-menu-icon): applying this mod's mixins against the pinned 12-25 build failed on the launcher with horizon-mixins `4b21053` error `E_UNSUPPORTED_MACRO` — "macro identity is ambiguous". The `map-menu-icon` mixin was an `AFTER_CALL` injection at the `rows.extend` selector inside `game::native_hooks::Game::list_native_mods`; on build `0342a42` that function's body carries a bare `format!` under an uncertain macro policy, and the mixins tool refuses to resolve such macros, so no selector-based mixin can target that function on that build. The fix removes the mixin from this pin's manifest: since `0342a42` the game itself fills the Mods-list icon from the package's bundled `icon.png` (`ModInfo::of(manifest, package.icon)`), which is the same byte array the helper injected, so the icon shown is unchanged. The 12-24/Stable, 12-13 and 11-22 packages keep the mixin — on those builds the game passes no package icon into `ModInfo::of`, so the mixin is what shows the icon, and their `list_native_mods` bodies carry no macro the tool must resolve, so the injection still applies.
 
