@@ -7,7 +7,8 @@ fades, plus a small pulsing waypoint dot - the same pulse the mod draws
 when a waypoint is created. The wordmark itself is unchanged.
 
 Outputs:
-  icon.png  - 386x386 APNG, 24 frames at 70 ms, <= 256 KiB
+  icon.png  - 386x386 APNG, 20 frames at 70 ms (1.40 s loop), <= 256 KiB
+            (Pillow merges identical frames, so 18 frames are stored)
   icon.svg  - the base SVG with the same ring pulse in SMIL
 """
 import math
