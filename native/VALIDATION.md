@@ -21,7 +21,7 @@ Build and package validation (cargo-horizon-mod 0.1.0, Rust 1.99.1). Every 26.4.
 - **nightly-12-13** (`7ec3f5b`, 26.3, mixins `e59da90`): the 0.1.0 source, which predates the 26.4.1 game changes, refreshed to 0.1.1 with the new static logo and the 0.1.1 README; package format native-1/7ec3f5b/e59da90; 424,937 bytes; SHA-256 `47f54d28a2bcf14ca5dad2dae75cba846af3e2ca4bce9183ea063be167f421cd`.
 - **nightly-11-22** (`f1bb66f`, 26.3, mixins `e59da90`): same route; package format native-1/f1bb66f/e59da90; 385,940 bytes; SHA-256 `4dec754a9800e7b5d3e35d5d9bf9b4794e58a4c645c8c338da3e2628f61575f7`.
 
-The 26.3 packages keep a static icon because their package format predates the animated icon; the 26.4.1 packages use the APNG. In-game visual review on the four new builds is pending the launcher's native build; the source and package checks above are the reproducible gate.
+The 26.3 packages keep a static icon so the older 26.3 launcher can read them; the 26.4.1 packages use the APNG. In-game visual review on the four new builds is pending the launcher's native build; the source and package checks above are the reproducible gate.
 
 ## 0.1.0
 
