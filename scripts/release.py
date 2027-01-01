@@ -2,8 +2,9 @@
 """Publish Fola Maps 0.1.1 and refresh the 0.1.0 hmod assets.
 
 Creates (or updates) the 0.1.1 release from scripts/release_notes.md,
-uploads the nine packages built by scripts/build_packages.py, then
-replaces the five .hmod assets on the 0.1.0 release with the matching
+uploads the twelve packages built by scripts/build_packages.py (each one
+first built with Horizon's launcher by scripts/verify_native_build.py),
+then replaces the five .hmod assets on the 0.1.0 release with the matching
 0.1.1 packages. The 0.1.0 source zips are left alone.
 
 The token comes from git's credential cache (prime it with
@@ -117,8 +118,8 @@ def main() -> None:
     args = parser.parse_args()
     dist = Path(args.dist).resolve()
     packages = sorted(dist.glob("FolaMaps-0.1.1-*.hmod"))
-    if len(packages) != 9:
-        raise SystemExit(f"expected 9 packages in {dist}, found {len(packages)}")
+    if len(packages) != 12:
+        raise SystemExit(f"expected 12 packages in {dist}, found {len(packages)}")
     for package in packages:
         if package.stat().st_size == 0:
             raise SystemExit(f"{package} is empty")
