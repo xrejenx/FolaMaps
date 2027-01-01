@@ -24,23 +24,4 @@
 <path d="M33,6c3.06-.25,3.06-.25,6,0c1,1,1,1,1.1,3.29c-.01,.91-.03,1.83-.04,2.77c-.01,.92-.02,1.84-.02,2.79c-.02,.71-.03,1.42-.04,2.15c-.99-.33-1.98-.66-3-1c.33-1.65,.66-3.3,1-5c-.66-.33-1.32-.66-2-1c.66,0,1.32,0,2,0c-.33-.66-.66-1.32-1-2c-1.98,.33-3.96,.66-6,1c.66-.99,1.32-1.98,2-3Z" fill="#D7D7D7"/>
 <path d="M74,10c.33,0,.66,0,1,0c.33,2.31,.66,4.62,1,7c-2.64,0-5.28,0-8,0c-.33-1.65-.66-3.3-1-5c.33,.99,.66,1.98,1,3c1.65-.33,3.3-.66,5-1c.33-1.32,.66-2.64,1-4Z" fill="#D8D8D8"/>
 <path d="M118,2c.66,0,1.32,0,2,0c0,2.64,0,5.28,0,8c-1.32,0-2.64,0-4,0c-.33-.66-.66-1.32-1-2c.93-2.03,1.93-4.04,3-6Z" fill="#B7B7B7"/>
-
-  <!-- The mod's gold waypoint ring pulse, anchored in the counter of the A. -->
-  <g>
-    <circle cx="222" cy="110" r="12" fill="none" stroke="#966918" stroke-width="6" stroke-opacity="0.9">
-      <animate attributeName="r" values="12;78" dur="1400ms" repeatCount="indefinite"
-        calcMode="spline" keyTimes="0;1" keySplines="0.2 0.6 0.6 1"/>
-      <animate attributeName="stroke-opacity" values="0.9;0" dur="1400ms" repeatCount="indefinite"/>
-      <animate attributeName="stroke-width" values="6;1.5" dur="1400ms" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="222" cy="110" r="12" fill="none" stroke="#f2c14e" stroke-width="5">
-      <animate attributeName="r" values="12;78" dur="1400ms" repeatCount="indefinite"
-        calcMode="spline" keyTimes="0;1" keySplines="0.2 0.6 0.6 1"/>
-      <animate attributeName="stroke-opacity" values="0.92;0" dur="1400ms" repeatCount="indefinite"/>
-      <animate attributeName="stroke-width" values="5;1.2" dur="1400ms" repeatCount="indefinite"/>
-    </circle>
-    <circle cx="222" cy="110" r="4" fill="#f2c14e">
-      <animate attributeName="r" values="4;5.4;4" dur="1400ms" repeatCount="indefinite"/>
-    </circle>
-  </g>
 </svg>
