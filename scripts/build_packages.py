@@ -41,6 +41,7 @@ MIXINS_264 = "4b21053b491513f3991272cca1898e39889de06c"
 # under overlays/ copied over the project for these builds, or None), and
 # whether the build predates the Dec 31 split of game.rs (see RENDER_FRAME).
 BUILDS_264 = [
+    ("nightly-01-01-0632bb9", "0632bb989214233e82dcd837950a521c15d97d02", "nightly-2027-01-01-0632bb9", None, False),
     ("nightly-12-31-b7fad5b", "b7fad5b4222906033b3a3621924169e9256b1eee", "nightly-2026-12-31-b7fad5b", None, False),
     ("nightly-12-30-66610a2", "66610a21ef0f07dd79a9c333f58d96a10c3b4186", "nightly-2026-12-30-66610a2", None, True),
     ("nightly-12-29-fbf1ec3", "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6", "nightly-2026-12-29-fbf1ec3", None, True),

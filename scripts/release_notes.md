@@ -2,7 +2,7 @@
 
 Fork of Kadir's Map for newer Horizon builds, supporting older ones as well. Original: https://github.com/groznen95/trailgrid
 
-0.1.1 adds the Horizon builds from Dec 27 to Dec 31 — `050b304`, `32847fd`, `0ee5716` and `a397cae` (Dec 27 and 28), `fbf1ec3` (Dec 29), `66610a2` (Dec 30) and `b7fad5b` (Dec 31), all Minecraft 26.4.1 — the new animated Fola Maps logo, and the `folamaps` mod id. The WebAssembly edition is removed: the mod cannot be ported to wasm, so no wasm package ships.
+0.1.1 adds the Horizon builds from Dec 27 to Jan 1 — `050b304`, `32847fd`, `0ee5716` and `a397cae` (Dec 27 and 28), `fbf1ec3` (Dec 29), `66610a2` (Dec 30), `b7fad5b` (Dec 31) and `0632bb9` (Jan 1), all Minecraft 26.4.1 — the new animated Fola Maps logo, and the `folamaps` mod id. The WebAssembly edition is removed: the mod cannot be ported to wasm, so no wasm package ships.
 
 **2027-01-01: the eight 26.4.1 packages for the builds up to Dec 28 were replaced, and the Dec 29, Dec 30 and Dec 31 packages were added.** The packages first uploaded on Dec 29 for the builds up to Dec 28 did not build in the launcher: the Rust package was named `FolaMaps`, so the patched game could not link the mod's code, and the mod's settings did not know the game's text setting kinds from Dec 27 on. The packages now on this release build in Horizon's launcher (0.2.179) for every build below, with nothing left out. If you downloaded a 26.4.1 package before this date, download it again.
 
@@ -10,6 +10,7 @@ Fork of Kadir's Map for newer Horizon builds, supporting older ones as well. Ori
 
 | Package | Horizon build | Minecraft | Native build |
 |---|---|---|---|
+| nightly-01-01-0632bb9 | `0632bb9` | 26.4.1 | builds in the launcher |
 | nightly-12-31-b7fad5b | `b7fad5b` | 26.4.1 | builds in the launcher |
 | nightly-12-30-66610a2 | `66610a2` | 26.4.1 | builds in the launcher |
 | nightly-12-29-fbf1ec3 | `fbf1ec3` | 26.4.1 | builds in the launcher |

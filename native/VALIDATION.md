@@ -1,7 +1,7 @@
 # Fola Maps validation
 
 ## 0.1.1
-The 0.1.1 packages cover the Horizon builds from Dec 24 to Dec 31 — `ee172b7` (Dec 24), `0342a42` (Dec 25), `050b304`, `32847fd` and `0ee5716` (Dec 27), `a397cae` (Dec 28), `fbf1ec3` (Dec 29), `66610a2` (Dec 30) and `b7fad5b` (Dec 31), all Minecraft 26.4.1 — and refresh the 12-13 and 11-22 packages. The Dec 29, Dec 30 and Dec 31 packages were added on 2027-01-01; the eight 26.4.1 packages first shipped on Dec 29 did not build in the launcher (the first two launcher build fixes below), and their assets on the release were replaced with the rebuilt packages.
+The 0.1.1 packages cover the Horizon builds from Dec 24 to Jan 1 — `ee172b7` (Dec 24), `0342a42` (Dec 25), `050b304`, `32847fd` and `0ee5716` (Dec 27), `a397cae` (Dec 28), `fbf1ec3` (Dec 29), `66610a2` (Dec 30), `b7fad5b` (Dec 31) and `0632bb9` (Jan 1), all Minecraft 26.4.1 — and refresh the 12-13 and 11-22 packages. The Dec 29, Dec 30 and Dec 31 packages were added on 2027-01-01, the Jan 1 package (`0632bb9`) later the same day; the eight 26.4.1 packages first shipped on Dec 29 did not build in the launcher (the first two launcher build fixes below), and their assets on the release were replaced with the rebuilt packages.
 
 The mod id changed from `fola_maps` (the 0.1.0 releases) to `folamaps`: the package checker refuses an id outside `[a-z0-9_]{1,64}`, so `FolaMaps` verbatim is not a valid mod id (`error: horizon-mod.toml: id "FolaMaps" is not [a-z0-9_]{1,64}`); `folamaps` is the closest valid form and the display name stays **Fola Maps**. The assets namespace moved with it (`assets/fola_maps/` → `assets/folamaps/`; the checker refuses files under a package's own old namespace), `runtime::MOD_ID` (and so the mod's data directory `.horizon-mod-data/folamaps/`), the GUI layer id `folamaps:background`, and the log prefixes followed. The Rust package is `fola_maps`, the crate name the sources' injected `::fola_maps::` paths need (the first launcher build fix below; the first 0.1.1 packages named it `FolaMaps`). The 26.3 packages keep the 0.1.0 `fola_maps` id and data directory, so existing 26.3 profiles keep their maps.
 
@@ -15,6 +15,7 @@ Build and package validation (cargo-horizon-mod 0.1.0, Rust 1.99.1, Horizon laun
 
 | Package | Horizon build | Bytes | SHA-256 | Launcher build |
 |---|---|---:|---|---|
+| nightly-01-01-0632bb9 | `0632bb9` | 575,574 | `24a97a1560e74fca2dd27cc2835251f96184d83058af502cf2d3135e46b9fdce` | built |
 | nightly-12-31-b7fad5b | `b7fad5b` | 575,506 | `5a35795a76ebf3999c9721263d6e7609a2ef105706c6e65ebf0acf794cd2b795` | built |
 | nightly-12-30-66610a2 | `66610a2` | 575,497 | `fd1915d42dfeca077bc18fde227e56414c0e507b1a7cec393169f765a92f8439` | built |
 | nightly-12-29-fbf1ec3 | `fbf1ec3` | 575,496 | `87c4e44990e382d5723bd228ad8b8b78f80d842aa60a493ab71f4f32104d53cc` | built |
