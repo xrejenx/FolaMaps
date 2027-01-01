@@ -5,16 +5,23 @@ Fola Maps 0.1.1 - Horizon build setup (Windows)
 
 .DESCRIPTION
 Picks a Fola Maps package with you (Minecraft version -> Nightly or Stable ->
-the numbered packages), then installs everything for it with curl:
+the numbered packages), then builds it for you with curl:
 
-  1. the package's source zip from the FolaMaps 0.1.1 release, unzipped as
-     its developer-* version folder into the launcher's versions folder
-     (the route native/INSTALL-SOURCE-ZIPS.md documents, automated);
-  2. the Minecraft data the version folder needs, copied from an installed
-     version of the same build when there is one;
-  3. the package's .hmod into every Horizon instance's horizon-native-mods;
-  4. the native build itself, through horizon-launcher, when the launcher's
-     command line is on PATH.
+  1. the game version to build on: your installed nightly of that build
+     when there is one, otherwise the package's source zip from the
+     FolaMaps 0.1.1 release, unzipped as its developer-* version folder
+     into the launcher's versions folder (the route
+     native/INSTALL-SOURCE-ZIPS.md documents, automated);
+  2. the Minecraft data that version folder needs, copied from an
+     installed version of the same build when there is one;
+  3. the package's .hmod, unpacked as the build input;
+  4. the build itself, through horizon-launcher (fetched from Horizon's
+     own releases when its command line is not on PATH): the launcher
+     compiles the package into the game and selects the built version,
+     so the instance then plays it with Fola Maps built in.
+
+You compile nothing and enable nothing: after the script, Play starts the
+built version. No file is left in your instances.
 
 Every download is checked against the sha256 the 0.1.1 release publishes.
 
@@ -23,7 +30,8 @@ Run it from a PowerShell window:
 
 Environment overrides: FOLAMAPS_DATA_DIR (the launcher's data folder),
 HORIZON_LAUNCHER_HOME (same, when the launcher itself was started with it),
-FOLAMAPS_NO_BUILD=1 (install only, do not compile).
+FOLAMAPS_NO_BUILD=1 (install the version folder only, print the build
+command instead of running it).
 
 This file is part of Fola Maps and follows its license (GPL-3.0-only).
 #>
@@ -31,6 +39,9 @@ This file is part of Fola Maps and follows its license (GPL-3.0-only).
 $ErrorActionPreference = 'Stop'
 $Release = '0.1.1'
 $BaseUrl = "https://github.com/xrejenx/FolaMaps/releases/download/$Release"
+# The launcher release the script downloads when none is on PATH and the
+# GitHub API cannot be reached. Verified working on 2027-01-01.
+$PinnedLauncherTag = 'launcher@0.2.182'
 
 # The 0.1.1 release's packages, one hashtable per package. The engine tag is
 # the installed Nightly folder of the same build (empty for the 26.3 builds,
@@ -66,26 +77,6 @@ function Get-DataRoot {
     if ($env:FOLAMAPS_DATA_DIR) { return $env:FOLAMAPS_DATA_DIR }
     if ($env:HORIZON_LAUNCHER_HOME) { return $env:HORIZON_LAUNCHER_HOME }
     return (Join-Path $env:APPDATA 'horizon-launcher')
-}
-
-# Horizon's own instance home (the default instance) sits beside the
-# launcher's data folder: ...\horizon-launcher and ...\horizon.
-function Get-GameRoot {
-    param([string]$DataRoot)
-    return (Join-Path (Split-Path -Parent $DataRoot) 'horizon')
-}
-
-# The instance homes that exist: each instances\<id> folder, then the
-# default home (the game root itself, once the launcher has run).
-function Get-InstanceHomes {
-    param([string]$GameRoot)
-    $homes = @()
-    $instances = Join-Path $GameRoot 'instances'
-    if (Test-Path -LiteralPath $instances) {
-        $homes += Get-ChildItem -LiteralPath $instances -Directory | ForEach-Object { $_.FullName }
-    }
-    if (Test-Path -LiteralPath $GameRoot) { $homes += $GameRoot }
-    return $homes
 }
 
 # ------------------------------------------------------------ small helpers
@@ -136,7 +127,8 @@ function Invoke-Download {
 
 # Runs a block with a spinner while it works (a real console only; quiet
 # when output is redirected, so logs stay readable). curl's own progress
-# meter already animates the downloads.
+# meter already animates the downloads, and the build streams the
+# launcher's own output.
 function Invoke-Animated {
     param([string]$Message, [scriptblock]$Block, [object[]]$ArgumentList = @())
     $interactive = $false
@@ -163,9 +155,57 @@ function Invoke-Animated {
     Remove-Job $job -Force
 }
 
+# ------------------------------------------------------------ the launcher
+
+# The newest launcher@ release tag Horizon published, or $null when the API
+# cannot be reached (the pinned fallback is used then).
+function Get-LatestLauncherTag {
+    try {
+        $releases = Invoke-RestMethod `
+            -Uri 'https://api.github.com/repos/horizon-rust/horizon/releases?per_page=100' `
+            -Headers @{ 'User-Agent' = 'folamaps-setup' } -TimeoutSec 30 -UseBasicParsing
+        foreach ($r in $releases) {
+            if ($r.tag_name -like 'launcher@*') { return [string]$r.tag_name }
+        }
+    }
+    catch { }
+    return $null
+}
+
+# Sets $script:Launcher to a horizon-launcher program: the one on PATH when
+# there is one, otherwise Horizon's own portable launcher downloaded once
+# into the data folder and reused by later runs.
+function Ensure-Launcher {
+    $onPath = Get-Command horizon-launcher -ErrorAction SilentlyContinue
+    if ($onPath) { $script:Launcher = $onPath.Source; return }
+
+    $dir = Join-Path $script:DataRoot 'folamaps/launcher'
+    $prog = Join-Path $dir 'horizon-launcher.exe'
+    if (Test-Path -LiteralPath $prog -PathType Leaf) { $script:Launcher = $prog; return }
+
+    $asset = 'horizon-launcher-windows-x64.zip'
+    if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $asset = 'horizon-launcher-windows-arm64.zip' }
+
+    $tag = Get-LatestLauncherTag
+    if (-not $tag) {
+        $tag = $PinnedLauncherTag
+        Write-Warn2 "could not ask GitHub for the newest launcher - using $tag"
+    }
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    Write-Host "    no horizon-launcher on PATH - fetching Horizon's own launcher ($tag)"
+    $archive = Join-Path $script:Tmp 'launcher-download'
+    Invoke-Download ("https://github.com/horizon-rust/horizon/releases/download/{0}/{1}" -f $tag.Replace('@', '%40'), $asset) $archive $asset
+    Invoke-Animated 'unpacking the launcher' { param($ZipPath, $DestDir) Expand-Archive -LiteralPath $ZipPath -DestinationPath $DestDir -Force } @($archive, $dir)
+    if (-not (Test-Path -LiteralPath $prog -PathType Leaf)) {
+        Write-Die "the launcher archive did not contain $prog"
+    }
+    $script:Launcher = $prog
+    Write-Ok "launcher ready (kept in $dir for next time)"
+}
+
 # ------------------------------------------------------------------ install
 
-# The six steps of one package.
+# The steps of one package.
 function Install-Row {
     param([hashtable]$P)
 
@@ -174,35 +214,42 @@ function Install-Row {
     $mb = [math]::Round($P.zipsize / 1MB)
     Write-Host "    package $($P.zip) ($mb MB)"
 
-    $destFolder = Join-Path $script:Versions $P.folder
-    $zipLocal = Join-Path $script:Tmp "$($P.zip)"
-
-    if (Test-Path -LiteralPath (Join-Path $destFolder '.installed') -PathType Leaf) {
-        Write-Ok "version folder $($P.folder) is already installed - no download needed"
+    # 1. The game version to build on.
+    $buildVersion = $null
+    if ($P.engine -and (Test-Path -LiteralPath (Join-Path $script:Versions "$($P.engine)/.installed") -PathType Leaf)) {
+        $buildVersion = $P.engine
+        Write-Ok "building on your installed $($P.engine)"
     }
     else {
-        Invoke-Download "$BaseUrl/$($P.zip)" $zipLocal $P.zip
-        $got = Get-Sha256 $zipLocal
-        if ($got -ne $P.zipsha) {
-            Write-Die "sha256 mismatch for $($P.zip)`n    expected $($P.zipsha)`n    got      $got`nThe download did not match the 0.1.1 release; nothing was installed."
+        $buildVersion = $P.folder
+        if (Test-Path -LiteralPath (Join-Path $script:Versions "$($P.folder)/.installed") -PathType Leaf) {
+            Write-Ok "version folder $($P.folder) is already installed - no download needed"
         }
-        Write-Ok 'sha256 verified'
-        New-Item -ItemType Directory -Force -Path $script:Versions | Out-Null
-        Invoke-Animated "unzipping $($P.folder)" { param($ZipPath, $DestDir) Expand-Archive -LiteralPath $ZipPath -DestinationPath $DestDir -Force } @($zipLocal, $script:Versions)
-        if (-not (Test-Path -LiteralPath (Join-Path $destFolder '.installed') -PathType Leaf)) {
-            Write-Die "the zip did not contain $($P.folder)/.installed"
+        else {
+            $zipLocal = Join-Path $script:Tmp "$($P.zip)"
+            Invoke-Download "$BaseUrl/$($P.zip)" $zipLocal $P.zip
+            $got = Get-Sha256 $zipLocal
+            if ($got -ne $P.zipsha) {
+                Write-Die "sha256 mismatch for $($P.zip)`n    expected $($P.zipsha)`n    got      $got`nThe download did not match the 0.1.1 release; nothing was installed."
+            }
+            Write-Ok 'sha256 verified'
+            New-Item -ItemType Directory -Force -Path $script:Versions | Out-Null
+            Invoke-Animated "unzipping $($P.folder)" { param($ZipPath, $DestDir) Expand-Archive -LiteralPath $ZipPath -DestinationPath $DestDir -Force } @($zipLocal, $script:Versions)
+            if (-not (Test-Path -LiteralPath (Join-Path $script:Versions "$($P.folder)/.installed") -PathType Leaf)) {
+                Write-Die "the zip did not contain $($P.folder)/.installed"
+            }
+            Write-Ok "installed version folder $($P.folder)"
         }
-        Write-Ok "installed version folder $($P.folder)"
     }
 
-    # Minecraft data: the build reads the version's research lock, but the
-    # prepared-files check needs .local/horizon-client/<minecraft>/ to exist.
-    $mcDir = Join-Path $destFolder ".local/horizon-client/$($P.mc)"
+    # 2. The Minecraft data: the build's prepared-files check needs
+    # .local/horizon-client/<minecraft>/ to exist in that version folder.
+    $mcDir = Join-Path $script:Versions "$buildVersion/.local/horizon-client/$($P.mc)"
     if (Test-RealData $mcDir) {
         Write-Ok "Minecraft $($P.mc) data already in place"
     }
     else {
-        $src = Find-McData $script:Versions $P.mc $P.engine $P.commit7 $P.folder
+        $src = Find-McData $script:Versions $P.mc $P.engine $P.commit7 $buildVersion
         if ($src) {
             if (Test-Path -LiteralPath $mcDir) { Remove-Item -LiteralPath $mcDir -Recurse -Force }
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $mcDir) | Out-Null
@@ -216,90 +263,85 @@ function Install-Row {
             [IO.File]::WriteAllText((Join-Path $mcDir 'registries.json'), '{}')
             Write-Warn2 "no installed version carries Minecraft $($P.mc) data yet"
             Write-Warn2 'wrote the two stub files the launcher''s build check needs;'
-            Write-Warn2 "before PLAYING, run:  horizon-launcher prepare --version $($P.folder)"
+            Write-Warn2 "before PLAYING, run:  horizon-launcher prepare --version $buildVersion"
         }
     }
 
-    # The package itself, into every instance.
-    $homes = Get-InstanceHomes $script:GameRoot
-    if (-not $homes -or $homes.Count -eq 0) {
-        New-Item -ItemType Directory -Force -Path (Join-Path $script:GameRoot 'horizon-native-mods') | Out-Null
-        $homes = @($script:GameRoot)
-    }
-    $count = 0
-    foreach ($instHome in $homes) {
-        $shown = if ($instHome -eq $script:GameRoot) { 'the default Horizon instance' }
-                 else { "$(Split-Path -Leaf $instHome)'s horizon-native-mods" }
-        $dest = Join-Path $instHome "horizon-native-mods/$($P.hmod)"
-        if ((Test-Path -LiteralPath $dest -PathType Leaf) -and ((Get-Sha256 $dest) -eq $P.hmodsha)) {
-            Write-Ok "$($P.hmod) already in $shown"
-            $count++
-            continue
-        }
-        if (-not (Test-Path -LiteralPath (Join-Path $script:Tmp $P.hmod) -PathType Leaf)) {
-            Invoke-Download "$BaseUrl/$($P.hmod)" (Join-Path $script:Tmp $P.hmod) $P.hmod
-        }
-        $hgot = Get-Sha256 (Join-Path $script:Tmp $P.hmod)
-        if ($hgot -ne $P.hmodsha) {
-            Write-Die "sha256 mismatch for $($P.hmod)`n    expected $($P.hmodsha)`n    got      $hgot"
-        }
-        New-Item -ItemType Directory -Force -Path (Join-Path $instHome 'horizon-native-mods') | Out-Null
-        Copy-Item -LiteralPath (Join-Path $script:Tmp $P.hmod) -Destination $dest -Force
-        Write-Ok "$($P.hmod) -> $shown"
-        $count++
-    }
-    if ($count -eq 0) { Write-Die 'no instance folder could take the package' }
-
-    # The build, when the launcher's command line is around.
+    # 3. The build itself.
     if ($env:FOLAMAPS_NO_BUILD -eq '1') {
-        Write-Warn2 'build skipped (FOLAMAPS_NO_BUILD=1)'
+        Write-Warn2 'build skipped (FOLAMAPS_NO_BUILD=1) - the version folder is ready;'
+        Write-Warn2 'run this script again without it to build Fola Maps into it'
         return
     }
-    $launcher = Get-Command horizon-launcher -ErrorAction SilentlyContinue
-    if (-not $launcher) {
-        Write-Warn2 'horizon-launcher is not on PATH - to build later, run:'
-        Write-Warn2 "    horizon-launcher native-build --version $($P.folder) --trust-native-code"
-        Write-Warn2 '(after enabling Fola Maps on the instance''s Mods page)'
-        return
-    }
+    Ensure-Launcher
+
     $hmodLocal = Join-Path $script:Tmp $P.hmod
-    if (-not (Test-Path -LiteralPath $hmodLocal -PathType Leaf)) {
-        Invoke-Download "$BaseUrl/$($P.hmod)" $hmodLocal $P.hmod
-        if ((Get-Sha256 $hmodLocal) -ne $P.hmodsha) {
-            Write-Die "sha256 mismatch for $($P.hmod)"
-        }
+    Invoke-Download "$BaseUrl/$($P.hmod)" $hmodLocal $P.hmod
+    $hgot = Get-Sha256 $hmodLocal
+    if ($hgot -ne $P.hmodsha) {
+        Write-Die "sha256 mismatch for $($P.hmod)`n    expected $($P.hmodsha)`n    got      $hgot"
     }
+    Write-Ok 'package verified'
+
+    # The .hmod is the build input, unpacked beside the launcher download
+    # (kept there, so the retry command below works after this script ends).
     # Expand-Archive (PS 5.1) only opens .zip names, so the .hmod gets a
-    # .zip twin first; its content is what native-build's folder argument
-    # wants (horizon-mod.toml, Cargo.toml, src/ at the root).
-    $mods = Join-Path $script:Tmp "build-$($P.folder)\mods"
+    # .zip twin first.
+    $mods = Join-Path $script:DataRoot "folamaps/packages/$($P.folder)/mods"
     New-Item -ItemType Directory -Force -Path $mods | Out-Null
     $twin = "$mods.zip"
     Copy-Item -LiteralPath $hmodLocal -Destination $twin -Force
     Invoke-Animated 'unpacking the package for the build' { param($ZipPath, $DestDir) Expand-Archive -LiteralPath $ZipPath -DestinationPath $DestDir -Force } @($twin, $mods)
     Remove-Item -LiteralPath $twin -Force
-    Write-Host '    building with horizon-launcher (first build of a build downloads'
-    Write-Host '    the launcher''s Rust and mod tools, about 300 MB) ...'
-    & horizon-launcher native-build "$mods" --version $P.folder --trust-native-code
-    if ($LASTEXITCODE -eq 0) {
-        Write-Ok "native build done for $($P.folder) (the selected instance plays it)"
+    if (-not (Test-Path -LiteralPath (Join-Path $mods 'horizon-mod.toml') -PathType Leaf)) {
+        Write-Die "$($P.hmod) did not contain horizon-mod.toml"
+    }
+
+    Write-Host '    building with the launcher (the first build of a Horizon build'
+    Write-Host '    fetches its Rust and mod tools, about 2 GB, kept for later) ...'
+    $buildLog = Join-Path $script:Tmp 'native-build.log'
+    $oldHome = $env:HORIZON_LAUNCHER_HOME
+    $oldUpdate = $env:HORIZON_LAUNCHER_NO_SELF_UPDATE
+    $env:HORIZON_LAUNCHER_HOME = $script:DataRoot
+    $env:HORIZON_LAUNCHER_NO_SELF_UPDATE = '1'
+    try {
+        & $script:Launcher native-build "$mods" --version $buildVersion --trust-native-code 2>&1 |
+            Tee-Object -FilePath $buildLog
+        $code = $LASTEXITCODE
+    }
+    finally {
+        if ($null -eq $oldHome) { Remove-Item Env:HORIZON_LAUNCHER_HOME -ErrorAction SilentlyContinue }
+        else { $env:HORIZON_LAUNCHER_HOME = $oldHome }
+        if ($null -eq $oldUpdate) { Remove-Item Env:HORIZON_LAUNCHER_NO_SELF_UPDATE -ErrorAction SilentlyContinue }
+        else { $env:HORIZON_LAUNCHER_NO_SELF_UPDATE = $oldUpdate }
+    }
+    if ($code -eq 0) {
+        $built = $null
+        if (Test-Path -LiteralPath $buildLog) {
+            $m = Select-String -LiteralPath $buildLog -Pattern 'native-[0-9a-f]{7}-[0-9a-f]{12}' |
+                Select-Object -First 1
+            if ($m) { $built = $m.Matches[0].Value }
+        }
+        if ($built) { Write-Ok "built and selected $built - the instance plays it, Fola Maps built in" }
+        else { Write-Ok 'built and selected - the instance plays it, Fola Maps built in' }
     }
     else {
-        Write-Warn2 'the build did not succeed - the version folder and package are'
-        Write-Warn2 'installed; open the launcher, enable Fola Maps on the Mods page,'
-        Write-Warn2 'and build native mods there, or re-run:'
-        Write-Warn2 "    horizon-launcher native-build --version $($P.folder) --trust-native-code"
+        Write-Warn2 'the build did not succeed. The version folder and the unpacked'
+        Write-Warn2 'package are ready; open Horizon and build from its window, or re-run:'
+        Write-Warn2 "    `"$script:Launcher`" native-build `"$mods`" --version $buildVersion --trust-native-code"
     }
 }
 
 # --------------------------------------------------------------------- main
 
 function Main {
-    $script:Curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    $script:Curl = (Get-Command curl.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (-not $script:Curl) {
         # On Windows PowerShell, plain 'curl' is an alias for Invoke-WebRequest;
-        # only a real curl application will do.
-        $script:Curl = Get-Command curl -CommandType Application -ErrorAction SilentlyContinue
+        # only a real curl application will do. More than one can be on PATH
+        # (for example /usr/bin/curl and /bin/curl); the first is used.
+        $app = Get-Command curl -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($app) { $script:Curl = $app.Source }
     }
     if (-not $script:Curl) {
         Write-Die 'curl is required (Windows 10 1803+ ships curl.exe; none found on PATH)'
@@ -307,16 +349,14 @@ function Main {
 
     $script:DataRoot = Get-DataRoot
     $script:Versions = Join-Path $script:DataRoot 'versions'
-    $script:GameRoot = Get-GameRoot $script:DataRoot
     $script:Tmp = New-Item -ItemType Directory -Force -Path (Join-Path ([IO.Path]::GetTempPath()) ("folamaps-setup." + [IO.Path]::GetRandomFileName()))
     try {
         Write-Host '------------------------------------------------------------------'
         Write-Host "  Fola Maps $Release - Horizon build setup"
-        Write-Host '  installs the picked Horizon build''s source snapshot and the'
-        Write-Host "  Fola Maps package for it, from the FolaMaps $Release release"
+        Write-Host '  installs the picked Horizon build and builds Fola Maps into it,'
+        Write-Host "  from the FolaMaps $Release release - you compile nothing"
         Write-Host '------------------------------------------------------------------'
         Write-Host "  launcher data folder: $script:DataRoot"
-        Write-Host "  Horizon instance root: $script:GameRoot"
         Write-Host ''
 
         Write-Host 'Step 1 - Minecraft version'
@@ -359,9 +399,11 @@ function Main {
         $n = 1
         foreach ($p in $matching) {
             $marker = ''
-            if (Test-Path -LiteralPath (Join-Path $script:Versions "$($p.folder)/.installed") -PathType Leaf) {
-                $marker = '   [already installed]'
+            $installed = (Test-Path -LiteralPath (Join-Path $script:Versions "$($p.folder)/.installed") -PathType Leaf)
+            if (-not $installed -and $p.engine) {
+                $installed = (Test-Path -LiteralPath (Join-Path $script:Versions "$($p.engine)/.installed") -PathType Leaf)
             }
+            if ($installed) { $marker = '   [already installed]' }
             Write-Host "  $n | $($p.menu)$marker"
             $n++
         }
@@ -391,7 +433,7 @@ function Main {
         $picked = $picked | Sort-Object -Unique
 
         Write-Host ''
-        Write-Host 'Installing:'
+        Write-Host 'Building:'
         foreach ($num in $picked) {
             Install-Row $matching[$num - 1]
         }
@@ -399,9 +441,10 @@ function Main {
         Write-Host ''
         Write-Host '------------------------------------------------------------------'
         Write-Host '  Done. What happened:'
-        Write-Host "   - version folders are in $script:Versions"
-        Write-Host "   - packages are in each instance's horizon-native-mods folder"
-        Write-Host "   - enable Fola Maps on the instance's Mods page to play it"
+        Write-Host "   - the picked Horizon build is installed in $script:Versions"
+        Write-Host '   - Fola Maps is built into it: the launcher selected the built'
+        Write-Host '     version, and Play starts it'
+        Write-Host '   - to build another package later, run this script again'
         Write-Host '------------------------------------------------------------------'
     }
     finally {
