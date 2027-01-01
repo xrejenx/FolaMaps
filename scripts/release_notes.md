@@ -6,6 +6,8 @@ Fork of Kadir's Map for newer Horizon builds, supporting older ones as well. Ori
 
 **2027-01-01: the eight 26.4.1 packages for the builds up to Dec 28 were replaced, and the Dec 29, Dec 30 and Dec 31 packages were added.** The packages first uploaded on Dec 29 for the builds up to Dec 28 did not build in the launcher: the Rust package was named `FolaMaps`, so the patched game could not link the mod's code, and the mod's settings did not know the game's text setting kinds from Dec 27 on. The packages now on this release build in Horizon's launcher (0.2.179) for every build below, with nothing left out. If you downloaded a 26.4.1 package before this date, download it again.
 
+**2027-01-01 (later): every package now has a source zip** — `fola-maps-<game>-source-<build>.zip`, one per Horizon build, and the Jan 1 (`0632bb9`) package is added. While Horizon's releases list pins a build, its package builds directly and needs no zip. When the list rotates a build out (as it did to the 26.3 builds), its zip carries the build's own source snapshot for the launcher's developer route: unzip it into the launcher's `versions/` folder, copy the prepared game data from the version you play into it, and build — [INSTALL-SOURCE-ZIPS.md](native/INSTALL-SOURCE-ZIPS.md) in the repository has the exact steps. The Stable package shares the 12-24 zip (the same game build).
+
 ## Packages
 
 | Package | Horizon build | Minecraft | Native build |

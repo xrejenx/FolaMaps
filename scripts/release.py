@@ -2,10 +2,12 @@
 """Publish Fola Maps 0.1.1 and refresh the 0.1.0 hmod assets.
 
 Creates (or updates) the 0.1.1 release from scripts/release_notes.md,
-uploads the twelve packages built by scripts/build_packages.py (each one
-first built with Horizon's launcher by scripts/verify_native_build.py),
-then replaces the five .hmod assets on the 0.1.0 release with the matching
-0.1.1 packages. The 0.1.0 source zips are left alone.
+uploads the thirteen packages built by scripts/build_packages.py (each one
+first built with Horizon's launcher by scripts/verify_native_build.py) and
+the source zips built by scripts/source_zips.py (one per Horizon build, the
+developer route a player uses when Horizon's releases list no longer pins
+the build), then replaces the five .hmod assets on the 0.1.0 release with
+the matching 0.1.1 packages. The 0.1.0 source zips are left alone.
 
 The token comes from git's credential cache (prime it with
 `git credential approve`); it is never printed.
@@ -118,8 +120,11 @@ def main() -> None:
     args = parser.parse_args()
     dist = Path(args.dist).resolve()
     packages = sorted(dist.glob("FolaMaps-0.1.1-*.hmod"))
-    if len(packages) != 12:
-        raise SystemExit(f"expected 12 packages in {dist}, found {len(packages)}")
+    if len(packages) != 13:
+        raise SystemExit(f"expected 13 packages in {dist}, found {len(packages)}")
+    zips = sorted(dist.glob("fola-maps-*-source-*.zip"))
+    if len(zips) != 12:
+        raise SystemExit(f"expected 12 source zips in {dist}, found {len(zips)}")
     for package in packages:
         if package.stat().st_size == 0:
             raise SystemExit(f"{package} is empty")
@@ -164,7 +169,7 @@ def main() -> None:
         release = {"id": 0, "assets": []}
     release_id = release["id"]
     existing = {asset["name"]: asset for asset in release.get("assets", [])}
-    for package in packages:
+    for package in [*packages, *zips]:
         if package.name in existing:
             delete_asset(existing[package.name], args.dry_run)
         upload(release_id, package, args.dry_run)

@@ -184,7 +184,9 @@ def build_264(label: str, commit: str, tag: str, overlay: str | None, before_spl
 
 
 def fetch_263(label: str, commit: str, mixins: str, asset: str, out: Path) -> dict:
-    """The 26.3 packages as the 0.1.1 release ships them, checked again."""
+    """The 26.3 packages as the 0.1.1 release ships them, checked again, with
+    the current README inside: their own source predates the 26.4.1 game changes
+    and stays as shipped, while the README is documentation only."""
     request = urllib.request.Request(
         f"{RELEASE_011}/{asset}", headers={"User-Agent": "folamaps-build"}
     )
@@ -195,13 +197,18 @@ def fetch_263(label: str, commit: str, mixins: str, asset: str, out: Path) -> di
         archive.write_bytes(source)
         with zipfile.ZipFile(archive) as zip_file:
             manifest = zip_file.read("horizon-mod.toml").decode()
+            entries = {name: zip_file.read(name) for name in zip_file.namelist()}
         if f'horizon = "{commit}"' not in manifest:
             raise SystemExit(f"{label}: the 0.1.1 package is pinned to another build")
         if f'mixins = "{mixins}"' not in manifest:
             raise SystemExit(f"{label}: the 0.1.1 package uses another mixins revision")
+        entries["README.md"] = (NATIVE / "README.md").read_bytes()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            for name, data in entries.items():
+                zip_file.writestr(name, data)
         package_check(archive)
-    target = out / asset
-    target.write_bytes(source)
+        target = out / asset
+        shutil.copy2(archive, target)
     return {
         "label": label,
         "build": commit,
