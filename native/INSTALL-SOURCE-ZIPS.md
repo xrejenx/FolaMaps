@@ -8,6 +8,10 @@ horizon@<commit> is a source Horizon's releases list doesn't pin
 
 That is what the source zip next to each package is for. A developer install's commit is in no releases list, so the launcher uses the version folder's **own source snapshot** as the game source. The zip is exactly that snapshot: unzip it into the launcher's versions folder and the package builds again, on any launcher version, forever.
 
+## 0. Or let a script do all of this
+
+The [installer scripts](../installer/README.md) walk this route for you: pick 26.3 or 26.4.1, pick Nightly or Stable, type the numbers of the packages you want (`1 3 5`), and the script downloads each source zip, checks its sha256, unzips it into the versions folder, copies the Minecraft data, puts the `.hmod` into every instance, and builds through `horizon-launcher` when its command line is on PATH. The steps below are what the script does, spelled out.
+
 ## 1. Pick your zip
 
 | Package | Source zip | Folder it unzips to |
