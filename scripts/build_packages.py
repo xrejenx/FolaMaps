@@ -81,7 +81,8 @@ STABLE = ("stable-Week-Of-Dec-21", "nightly-12-24")
 
 # label, horizon commit, mixins, package on the 0.1.1 release. Horizon's
 # releases list no longer pins these game sources, so the launcher builds them
-# only by the developer route (INSTALL-26.3.md); the packages stay as shipped.
+# only by the developer route (INSTALL-SOURCE-ZIPS.md); the source inside the
+# packages stays as shipped.
 BUILDS_263 = [
     (
         "nightly-12-13",
@@ -185,8 +186,9 @@ def build_264(label: str, commit: str, tag: str, overlay: str | None, before_spl
 
 def fetch_263(label: str, commit: str, mixins: str, asset: str, out: Path) -> dict:
     """The 26.3 packages as the 0.1.1 release ships them, checked again, with
-    the current README inside: their own source predates the 26.4.1 game changes
-    and stays as shipped, while the README is documentation only."""
+    the current README, author and icon inside: their own source predates the
+    26.4.1 game changes and stays as shipped, while the README, the author
+    line and the icon are documentation and branding."""
     request = urllib.request.Request(
         f"{RELEASE_011}/{asset}", headers={"User-Agent": "folamaps-build"}
     )
@@ -202,7 +204,14 @@ def fetch_263(label: str, commit: str, mixins: str, asset: str, out: Path) -> di
             raise SystemExit(f"{label}: the 0.1.1 package is pinned to another build")
         if f'mixins = "{mixins}"' not in manifest:
             raise SystemExit(f"{label}: the 0.1.1 package uses another mixins revision")
+        old_authors = 'authors = ["Kadir (maintainer)"]'
+        if manifest.count(old_authors) != 1:
+            raise SystemExit(f"{label}: the 0.1.1 package does not name Kadir (maintainer)")
+        entries["horizon-mod.toml"] = manifest.replace(
+            old_authors, 'authors = ["Fola (maintainer)"]'
+        ).encode()
         entries["README.md"] = (NATIVE / "README.md").read_bytes()
+        entries["icon.png"] = (NATIVE / "icon.png").read_bytes()
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zip_file:
             for name, data in entries.items():
                 zip_file.writestr(name, data)
@@ -216,7 +225,7 @@ def fetch_263(label: str, commit: str, mixins: str, asset: str, out: Path) -> di
         "file": target.name,
         "size": target.stat().st_size,
         "sha256": sha256(target),
-        "source": "0.1.1 package as shipped (developer route)",
+        "source": "0.1.1 package as shipped, with the Fola author, README and icon (developer route)",
     }
 
 

@@ -5,3 +5,8 @@
 native/target/
 download/
 .env
+
+# The built packages and source zips, and the source-zip clone cache.
+dist/
+# Python bytecode from the script imports.
+__pycache__/
