@@ -8,7 +8,7 @@ nothing, and no file is left in your instances.
 
 | Your device | Script | How to get and run it |
 | --- | --- | --- |
-| Linux, macOS | `fola-maps-install.sh` | `curl -fsSL -o fola-maps-install.sh https://raw.githubusercontent.com/xrejenx/FolaMaps/main/installer/fola-maps-install.sh && bash fola-maps-install.sh` |
+| Linux, macOS | `fola-maps-install.sh` | `curl -fsSL https://raw.githubusercontent.com/xrejenx/FolaMaps/main/installer/fola-maps-install.sh \| bash` — or download the file and `bash fola-maps-install.sh` |
 | Windows (PowerShell) | `fola-maps-install.ps1` | `curl.exe -fsSL -o fola-maps-install.ps1 https://raw.githubusercontent.com/xrejenx/FolaMaps/main/installer/fola-maps-install.ps1` then `powershell -ExecutionPolicy Bypass -File .\fola-maps-install.ps1` |
 | Windows (double-click or cmd) | `fola-maps-install.bat` | download it, then double-click it (or run it from `cmd`) |
 
@@ -52,7 +52,9 @@ launcher: the 26.3 source-zip route built `native-f1bb66f-ddfdf554ec03`
 nightly in 106 s.
 
 Re-running the script is safe: installed version folders are detected and
-skipped, and the launcher download is reused.
+skipped, and the launcher download is reused. The pipe form re-runs the
+downloaded script with your terminal as its stdin, so the three questions
+still reach you; the plain download-then-run form works everywhere too.
 
 ## Requirements and knobs
 
