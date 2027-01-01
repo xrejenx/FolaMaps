@@ -10,7 +10,7 @@ That is what the source zip next to each package is for. A developer install's c
 
 ## 0. Or let a script do all of this
 
-The [installer scripts](../installer/README.md) walk this route for you: pick 26.3 or 26.4.1, pick Nightly or Stable, type the numbers of the packages you want (`1 3 5`), and the script downloads each source zip, checks its sha256, unzips it into the versions folder, copies the Minecraft data, puts the `.hmod` into every instance, and builds through `horizon-launcher` when its command line is on PATH. The steps below are what the script does, spelled out.
+The [installer scripts](../installer/README.md) do this route for you and then build: pick 26.3 or 26.4.1, pick Nightly or Stable, type the numbers of the packages you want (`1 3 5`), and the script downloads each source zip, checks its sha256, unzips it into the versions folder, copies the Minecraft data, and runs the `native-build` itself — with the package unpacked for the build, so nothing is left in your instances. The version the build selects is the one Play then starts. The steps below are the same route, spelled out for doing it by hand.
 
 ## 1. Pick your zip
 
