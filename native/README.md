@@ -54,6 +54,8 @@ The interface follows your game language and defaults to English. To use the rel
 
 ## Install
 
+The quickest route is a setup script: it asks for the Minecraft version and channel, and installs the picked package with the Horizon build it needs — see [installer/README.md](../installer/README.md). The manual routes follow.
+
 Version 0.1.26 targets **Horizon Nightly 2026-11-22 (`f1bb66f`)** and **Minecraft Java Edition 26.3**. Horizon Launcher builds the native source `.hmod` with the signed SDK for that Nightly. To install the package manually, put it at `horizon-native-mods/folamaps.hmod` inside the instance directory. Enable Fola Maps and build native mods for that instance.
 
 Use [v0.1.10](https://github.com/groznen95/trailgrid/releases/tag/v0.1.10) for Nightly 2026-11-21 (`8f83e5c`) or [v0.1.0](https://github.com/groznen95/trailgrid/releases/tag/v0.1.0) for Nightly 2026-11-20 (`0a875da`). Updates use the same mod ID and data directory.
