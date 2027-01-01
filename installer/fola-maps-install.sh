@@ -31,6 +31,21 @@
 #
 # This file is part of Fola Maps and follows its license (GPL-3.0-only).
 
+# The one-line form, `curl -fsSL <this file's URL> | bash`, arrives with the
+# script itself on stdin, so the menus below could not prompt. Re-run from a
+# real file, with the terminal as stdin. Only a genuine pipe with a terminal
+# on stdout triggers this: `bash fola-maps-install.sh` and automated runs are
+# untouched.
+if [ -p /dev/stdin ] && [ -t 1 ]; then
+    pipe_tmp=$(mktemp "${TMPDIR:-/tmp}/folamaps-install.XXXXXX") || exit 1
+    curl -fsSL "https://raw.githubusercontent.com/xrejenx/FolaMaps/main/installer/fola-maps-install.sh" -o "$pipe_tmp" \
+        || { rm -f "$pipe_tmp"; printf 'ERROR: could not download the installer for the interactive run\n' >&2; exit 1; }
+    bash "$pipe_tmp" "$@" < /dev/tty
+    pipe_rc=$?
+    rm -f "$pipe_tmp"
+    exit $pipe_rc
+fi
+
 set -euo pipefail
 
 RELEASE="0.1.1"
