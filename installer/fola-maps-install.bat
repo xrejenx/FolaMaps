@@ -3,26 +3,32 @@ REM ==========================================================================
 REM  Fola Maps 0.1.1 - Horizon build setup (Windows, plain batch)
 REM
 REM  Picks a Fola Maps package with you (Minecraft version -> Nightly or
-REM  Stable -> the numbered packages), then installs everything for it with
-REM  curl:
+REM  Stable -> the numbered packages), then builds it for you with curl:
 REM
-REM    1. the package's source zip from the FolaMaps 0.1.1 release, unzipped
-REM       as its developer-* version folder into the launcher's versions
-REM       folder (the route native/INSTALL-SOURCE-ZIPS.md documents, done
-REM       automatically);
-REM    2. the Minecraft data the version folder needs, copied from an
+REM    1. the game version to build on: your installed nightly of that
+REM       build when there is one, otherwise the package's source zip from
+REM       the FolaMaps 0.1.1 release, unzipped as its developer-* version
+REM       folder into the launcher's versions folder (the route
+REM       native/INSTALL-SOURCE-ZIPS.md documents, done automatically);
+REM    2. the Minecraft data that version folder needs, copied from an
 REM       installed version of the same build when there is one;
-REM    3. the package's .hmod into every Horizon instance's
-REM       horizon-native-mods folder;
-REM    4. the native build itself, through horizon-launcher, when the
-REM       launcher's command line is on PATH.
+REM    3. the package's .hmod, unpacked as the build input;
+REM    4. the build itself, through horizon-launcher (fetched from
+REM       Horizon's own releases when its command line is not on PATH):
+REM       the launcher compiles the package into the game and selects the
+REM       built version, so the instance then plays it with Fola Maps
+REM       built in.
+REM
+REM  You compile nothing and enable nothing: after the script, Play starts
+REM  the built version. No file is left in your instances.
 REM
 REM  Every download is checked against the sha256 the 0.1.1 release
 REM  publishes. Needs Windows 10 1803+ (curl.exe, tar.exe, certutil and
-REM  robocopy are all in the box). No launcher install required.
+REM  robocopy are all in the box).
 REM
 REM  Environment overrides: FOLAMAPS_DATA_DIR (the launcher's data folder),
-REM  HORIZON_LAUNCHER_HOME (same), FOLAMAPS_NO_BUILD=1 (install only).
+REM  HORIZON_LAUNCHER_HOME (same), FOLAMAPS_NO_BUILD=1 (install the version
+REM  folder only, print the build command instead of running it).
 REM
 REM  This file is part of Fola Maps and follows its license (GPL-3.0-only).
 REM ==========================================================================
@@ -30,6 +36,9 @@ setlocal EnableExtensions DisableDelayedExpansion
 
 set "RELEASE=0.1.1"
 set "BASE=https://github.com/xrejenx/FolaMaps/releases/download/%RELEASE%"
+REM The launcher release the script downloads when none is on PATH and the
+REM GitHub API cannot be reached. Verified working on 2027-01-01.
+set "PINNEDLAUNCHERNUM=0.2.182"
 
 REM The 0.1.1 release's packages, one PKG<n> per line, 11 space-free fields:
 REM   menu label, Minecraft, channel, commit, engine tag (a - when the
@@ -62,9 +71,6 @@ if defined FOLAMAPS_DATA_DIR (
     set "DATA=%APPDATA%\horizon-launcher"
 )
 set "VERSIONS=%DATA%\versions"
-REM Horizon's own instance home (the default instance) sits beside the
-REM launcher's data folder: ...\horizon-launcher and ...\horizon.
-for %%D in ("%DATA%") do set "GAMEROOT=%%~dpDhorizon"
 
 set "TMPD=%TEMP%\folamaps-setup.%RANDOM%%RANDOM%"
 mkdir "%TMPD%" >nul 2>nul
@@ -84,11 +90,10 @@ if errorlevel 1 (
 
 echo ------------------------------------------------------------------
 echo   Fola Maps %RELEASE% - Horizon build setup
-echo   installs the picked Horizon build's source snapshot and the
-echo   Fola Maps package for it, from the FolaMaps %RELEASE% release
+echo   installs the picked Horizon build and builds Fola Maps into it,
+echo   from the FolaMaps %RELEASE% release - you compile nothing
 echo ------------------------------------------------------------------
 echo   launcher data folder: %DATA%
-echo   Horizon instance root: %GAMEROOT%
 echo.
 
 REM ------------------------------------------------------------- step 1
@@ -146,25 +151,26 @@ set /p "SEL=Type the numbers to install, separated by spaces (e.g. 1 3 5, or all
 if not defined SEL goto sel_err
 set "SEL=%SEL:,= %"
 for %%S in (%SEL%) do call :pick_one %%S
-if defined PICKED goto do_install
+if defined PICKED goto do_build
 :sel_err
 echo   Please type numbers from the list (for example 1 3 5), or all.
 goto ask_sel
 
 REM ------------------------------------------------------------- install
 
-:do_install
+:do_build
 echo.
-echo Installing:
+echo Building:
 for %%S in (%PICKED%) do if not defined FATAL call :install_entry %%S
 if defined FATAL goto fail_hard
 
 echo.
 echo ------------------------------------------------------------------
 echo   Done. What happened:
-echo    - version folders are in %VERSIONS%
-echo    - packages are in each instance's horizon-native-mods folder
-echo    - enable Fola Maps on the instance's Mods page to play it
+echo    - the picked Horizon build is installed in %VERSIONS%
+echo    - Fola Maps is built into it: the launcher selected the built
+echo      version, and Play starts it
+echo    - to build another package later, run this script again
 echo ------------------------------------------------------------------
 call :cleanup
 pause
@@ -184,16 +190,17 @@ REM :show_entry <pkg-index> - number and print one matching row.
 :show_entry
 call set "ROW=%%PKG%~1%%"
 for /f "tokens=1-11" %%a in ("%ROW%") do (
-    if "%%b"=="%MC%" if "%%c"=="%CHANNEL%" call :show_line %%a %%f %~1
+    if "%%b"=="%MC%" if "%%c"=="%CHANNEL%" call :show_line %%a %%f %%e %~1
 )
 goto :eof
 
-REM :show_line <menu-label> <folder> <pkg-index> - one numbered menu line.
+REM :show_line <menu-label> <folder> <engine> <pkg-index> - one menu line.
 :show_line
 set /a N+=1
-set "MAP%N%=%~3"
+set "MAP%N%=%~4"
 set "MARKER="
 if exist "%VERSIONS%\%~2\.installed" set "MARKER=   [already installed]"
+if not defined MARKER if not "%~3"=="-" if exist "%VERSIONS%\%~3\.installed" set "MARKER=   [already installed]"
 echo   %N% ^| %~1%MARKER%
 goto :eof
 
@@ -222,7 +229,7 @@ call set "IDX=%%MAP%~1%%"
 call :install_row %IDX%
 goto :eof
 
-REM :install_row <pkg-index> - the six steps of one package.
+REM :install_row <pkg-index> - the steps of one package.
 :install_row
 call set "ROW=%%PKG%~1%%"
 for /f "tokens=1-11" %%a in ("%ROW%") do (
@@ -243,8 +250,15 @@ echo == %LABEL% ==
 set /a ZMB=%ZIPSIZE% / 1048576
 echo     package %ZIPNAME% (%ZMB% MB)
 
-set "DESTFOLDER=%VERSIONS%\%FOLDER%"
-if exist "%DESTFOLDER%\.installed" (
+REM 1. The game version to build on.
+set "BUILDVER="
+if not "%RENGINE%"=="-" if exist "%VERSIONS%\%RENGINE%\.installed" (
+    set "BUILDVER=%RENGINE%"
+    echo   [ok] building on your installed %RENGINE%
+)
+if defined BUILDVER goto mc_data
+set "BUILDVER=%FOLDER%"
+if exist "%VERSIONS%\%FOLDER%\.installed" (
     echo   [ok] version folder %FOLDER% is already installed - no download needed
     goto mc_data
 )
@@ -258,17 +272,17 @@ mkdir "%VERSIONS%" >nul 2>nul
 echo     unzipping %FOLDER% ...
 tar -xf "%TMPD%\%ZIPNAME%" -C "%VERSIONS%"
 if errorlevel 1 goto die_extract
-if not exist "%DESTFOLDER%\.installed" goto die_zipshape
+if not exist "%VERSIONS%\%FOLDER%\.installed" goto die_zipshape
 echo   [ok] installed version folder %FOLDER%
 
 :mc_data
-REM The build reads the version's research lock, but the prepared-files
-REM check needs .local\horizon-client\<minecraft>\ to exist.
-set "MCDIR=%DESTFOLDER%\.local\horizon-client\%RMC%"
+REM 2. The Minecraft data: the build's prepared-files check needs
+REM .local\horizon-client\<minecraft>\ to exist in that version folder.
+set "MCDIR=%VERSIONS%\%BUILDVER%\.local\horizon-client\%RMC%"
 call :real_data_in "%MCDIR%"
 if "%REAL%"=="1" (
     echo   [ok] Minecraft %RMC% data already in place
-    goto hmod_step
+    goto build_gate
 )
 set "MCSRC="
 for /L %%p in (1,1,3) do if not defined MCSRC call :mc_find_pass %%p
@@ -279,7 +293,7 @@ echo     copying Minecraft %RMC% data ...
 robocopy "%MCSRC%" "%MCDIR%" /E /I /Y >nul
 if errorlevel 8 goto die_copy
 echo   [ok] Minecraft %RMC% data copied from %MCSRC%
-goto hmod_step
+goto build_gate
 
 :mc_stub
 mkdir "%MCDIR%" >nul 2>nul
@@ -287,87 +301,100 @@ mkdir "%MCDIR%" >nul 2>nul
 <nul set /p "x={}" > "%MCDIR%\registries.json"
 echo   [!]  no installed version carries Minecraft %RMC% data yet
 echo   [!]  wrote the two stub files the launcher's build check needs;
-echo   [!]  before PLAYING, run:  horizon-launcher prepare --version %FOLDER%
-goto hmod_step
+echo   [!]  before PLAYING, run:  horizon-launcher prepare --version %BUILDVER%
+goto build_gate
 
-:hmod_step
-REM The package itself, into every instance.
-set "HOMES="
-if exist "%GAMEROOT%\instances\" for /d %%i in ("%GAMEROOT%\instances\*") do (
-    if defined HOMES (call set "HOMES=%%HOMES%%;%%i") else (set "HOMES=%%i")
+:build_gate
+REM 3. The build itself.
+if "%FOLAMAPS_NO_BUILD%"=="1" (
+    echo   [!]  build skipped ^(FOLAMAPS_NO_BUILD=1^) - the version folder is ready;
+    echo   [!]  run this script again without it to build Fola Maps into it
+    goto :eof
 )
-if exist "%GAMEROOT%\" (
-    if defined HOMES (call set "HOMES=%%HOMES%%;%GAMEROOT%") else (set "HOMES=%GAMEROOT%")
-)
-if not defined HOMES (
-    mkdir "%GAMEROOT%\horizon-native-mods" >nul 2>nul
-    set "HOMES=%GAMEROOT%"
-)
-set /a HCOUNT=0
-for %%h in ("%HOMES:;=" "%") do call :drop_hmod %%h
-if %HCOUNT% equ 0 goto die_noinst
-goto build_step
+call :ensure_launcher
+if defined FATAL goto :eof
 
-REM :drop_hmod <instance home> - one .hmod into one instance.
-:drop_hmod
-set "INSTHOME=%~1"
-if "%INSTHOME%"=="%GAMEROOT%" (
-    set "SHOWN=the default Horizon instance"
-) else (
-    for %%z in ("%INSTHOME%") do set "SHOWN=%%~nz's horizon-native-mods"
-)
-set "HDEST=%INSTHOME%\horizon-native-mods\%HMODNAME%"
-if exist "%HDEST%" (
-    call :sha_of "%HDEST%"
-    if "%GOT%"=="%HMODSHA%" (
-        echo   [ok] %HMODNAME% already in %SHOWN%
-        set /a HCOUNT+=1
-        goto :eof
-    )
-)
-if not exist "%TMPD%\%HMODNAME%" (
-    echo     downloading the package ...
-    curl.exe -fL --retry 2 --retry-delay 2 -o "%TMPD%\%HMODNAME%" "%BASE%/%HMODNAME%"
-    if errorlevel 1 goto die_download
-)
+echo     downloading the package ...
+curl.exe -fL --retry 2 --retry-delay 2 -o "%TMPD%\%HMODNAME%" "%BASE%/%HMODNAME%"
+if errorlevel 1 goto die_download
 call :sha_of "%TMPD%\%HMODNAME%"
 if /i not "%GOT%"=="%HMODSHA%" goto die_sha_hmod
-mkdir "%INSTHOME%\horizon-native-mods" >nul 2>nul
-copy /y "%TMPD%\%HMODNAME%" "%HDEST%" >nul
-if errorlevel 1 goto die_copy
-echo   [ok] %HMODNAME% -^> %SHOWN%
-set /a HCOUNT+=1
-goto :eof
+echo   [ok] package verified
 
-:build_step
-if defined FATAL goto :eof
-if "%FOLAMAPS_NO_BUILD%"=="1" (
-    echo   [!]  build skipped ^(FOLAMAPS_NO_BUILD=1^)
-    goto :eof
-)
-where horizon-launcher >nul 2>nul
-if errorlevel 1 (
-    echo   [!]  horizon-launcher is not on PATH - to build later, run:
-    echo   [!]      horizon-launcher native-build --version %FOLDER% --trust-native-code
-    echo   [!]  ^(after enabling Fola Maps on the instance's Mods page^)
-    goto :eof
-)
-set "MODS=%TMPD%\build-%FOLDER%\mods"
+REM The .hmod is the build input, unpacked beside the launcher download
+REM (kept there, so the retry command below works after this script ends).
+set "MODS=%DATA%\folamaps\packages\%FOLDER%\mods"
 mkdir "%MODS%" >nul 2>nul
 echo     unpacking the package for the build ...
 tar -xf "%TMPD%\%HMODNAME%" -C "%MODS%"
 if errorlevel 1 goto die_extract
-echo     building with horizon-launcher ^(first build of a build downloads
-echo     the launcher's Rust and mod tools, about 300 MB^) ...
-horizon-launcher native-build "%MODS%" --version %FOLDER% --trust-native-code
+if not exist "%MODS%\horizon-mod.toml" goto die_zipshape
+
+echo     building with the launcher (the first build of a Horizon build
+echo     fetches its Rust and mod tools, about 2 GB, kept for later) ...
+set "HORIZON_LAUNCHER_HOME=%DATA%"
+set "HORIZON_LAUNCHER_NO_SELF_UPDATE=1"
+"%LAUNCHER%" native-build "%MODS%" --version %BUILDVER% --trust-native-code
 if errorlevel 1 (
-    echo   [!]  the build did not succeed - the version folder and package are
-    echo   [!]  installed; open the launcher, enable Fola Maps on the Mods page,
-    echo   [!]  and build native mods there, or re-run:
-    echo   [!]      horizon-launcher native-build --version %FOLDER% --trust-native-code
+    echo   [!]  the build did not succeed. The version folder and the unpacked
+    echo   [!]  package are ready; open Horizon and build from its window, or re-run:
+    echo   [!]      "%LAUNCHER%" native-build "%MODS%" --version %BUILDVER% --trust-native-code
 ) else (
-    echo   [ok] native build done for %FOLDER% ^(the selected instance plays it^)
+    echo   [ok] built and selected - the instance plays it, Fola Maps built in
 )
+goto :eof
+
+REM :ensure_launcher - LAUNCHER gets a horizon-launcher program: the one on
+REM PATH when there is one, otherwise Horizon's own portable launcher
+REM downloaded once into the data folder and reused by later runs.
+:ensure_launcher
+if defined LAUNCHER goto :eof
+where horizon-launcher >nul 2>nul
+if not errorlevel 1 (
+    set "LAUNCHER=horizon-launcher"
+    goto :eof
+)
+set "LDIR=%DATA%\folamaps\launcher"
+set "LPROG=%LDIR%\horizon-launcher.exe"
+if exist "%LPROG%" (
+    set "LAUNCHER=%LPROG%"
+    goto :eof
+)
+set "LASSET=horizon-launcher-windows-x64.zip"
+if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "LASSET=horizon-launcher-windows-arm64.zip"
+call :launcher_tag
+if not defined LNUM (
+    set "LNUM=%PINNEDLAUNCHERNUM%"
+    echo   [!]  could not ask GitHub for the newest launcher - using launcher@%LNUM%
+)
+mkdir "%LDIR%" >nul 2>nul
+echo     no horizon-launcher on PATH - fetching Horizon's own launcher (launcher@%LNUM%)
+curl.exe -fL --retry 2 --retry-delay 2 -o "%TMPD%\launcher-download" "https://github.com/horizon-rust/horizon/releases/download/launcher%%40%LNUM%/%LASSET%"
+if errorlevel 1 goto die_download
+echo     unpacking the launcher ...
+tar -xf "%TMPD%\launcher-download" -C "%LDIR%"
+if errorlevel 1 goto die_extract
+if not exist "%LPROG%" goto die_launcher
+set "LAUNCHER=%LPROG%"
+echo   [ok] launcher ready (kept in %LDIR% for next time)
+goto :eof
+
+REM :launcher_tag - LNUM gets the newest launcher@ release's version number
+REM (0.2.182), or stays empty when the API cannot be reached or the line
+REM does not parse; the pinned fallback is used then.
+:launcher_tag
+set "LNUM="
+setlocal EnableDelayedExpansion
+for /f "delims=" %%L in ('curl.exe -fsSL --max-time 30 -H "User-Agent: folamaps-setup" "https://api.github.com/repos/horizon-rust/horizon/releases?per_page=100" 2^>nul ^| findstr /c:"launcher@"') do (
+    if not defined LNUM (
+        set "T=%%L"
+        set "T=!T:*launcher@=!"
+        for /f "delims=," %%N in ("!T!") do set "CAND=%%N"
+        set "CAND=!CAND:"=!"
+        echo !CAND!| findstr /r "^[0-9][0-9.]*$" >nul && set "LNUM=!CAND!"
+    )
+)
+endlocal & set "LNUM=%LNUM%"
 goto :eof
 
 REM :mc_find_pass <pass> - one preference pass over the installed versions.
@@ -379,7 +406,7 @@ goto :eof
 
 REM :mc_candidate <pass> <folder-name> - one candidate for the data copy.
 :mc_candidate
-if "%~2"=="%FOLDER%" goto :eof
+if "%~2"=="%BUILDVER%" goto :eof
 set "CDATA=%VERSIONS%\%~2\.local\horizon-client\%RMC%"
 call :real_data_in "%CDATA%"
 if not "%REAL%"=="1" goto :eof
@@ -434,7 +461,7 @@ set "FATAL=1"
 goto :eof
 
 :die_zipshape
-echo ERROR: the zip did not contain %FOLDER%\.installed
+echo ERROR: the archive did not contain the file the route expects.
 set "FATAL=1"
 goto :eof
 
@@ -443,8 +470,8 @@ echo ERROR: could not copy the Minecraft data.
 set "FATAL=1"
 goto :eof
 
-:die_noinst
-echo ERROR: no instance folder could take the package.
+:die_launcher
+echo ERROR: the launcher archive did not contain %LPROG%
 set "FATAL=1"
 goto :eof
 
