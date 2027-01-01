@@ -7648,12 +7648,16 @@ fn settings_back(panel:[f32;4])->[f32;4] {
 
 fn setting_value(game: &Game<'_>, value:&horizon_client::mod_list::NativeSettingValue)->String {
     use horizon_client::mod_list::NativeSettingValue as Value;
+    // The mod's settings are toggles, choices, ranges and colours; the last arm is for the
+    // game's other kinds (text, from the Dec 27 build on), so one source builds on every game.
+    #[allow(unreachable_patterns)]
     match value {
         Value::Toggle(on) => if *on {tr("On","Вкл.","Oui","Sí","An")} else {tr("Off","Выкл.","Non","No","Aus")}.into(),
         Value::Choice { options, index } => options.get(*index)
             .map(|option| game.translate(option).unwrap_or_else(||option.clone())).unwrap_or_default(),
         Value::Range { value, .. } => format!("{value:.3}").trim_end_matches('0').trim_end_matches('.').to_owned(),
         Value::Color(rgb) => format!("#{rgb:06X}"),
+        _ => String::new(),
     }
 }
 
@@ -7966,11 +7970,14 @@ fn settings_press(game:&Game<'_>, state:&mut State, screen:&mod_api::ScreenView<
         }
         _=>next.click(),
     }
+    // The last arm is for the game's setting kinds the mod does not register (see setting_value).
+    #[allow(unreachable_patterns)]
     let value = match next {
         Value::Toggle(value)=>value.to_string(),
         Value::Choice {index,..}=>index.to_string(),
         Value::Range {value,..}=>value.to_string(),
         Value::Color(rgb)=>rgb.to_string(),
+        _=>return,
     };
     state.map_settings_change=Some((row.key.clone(),value));
 }

@@ -154,11 +154,14 @@ impl MapAccess for Game<'_> {
     }
     fn map_option(&self, key: &str) -> Option<u8> {
         use horizon_client::mod_list::NativeSettingValue;
+        // The mod registers toggle, choice, range and colour settings only, so the last arm is
+        // for the game's other kinds (text, from the Dec 27 build on): none of them is a choice.
+        #[allow(unreachable_patterns)]
         match setting(self, key)? {
             NativeSettingValue::Toggle(value) => Some(u8::from(*value)),
             NativeSettingValue::Choice { index, .. } => u8::try_from(*index).ok(),
             NativeSettingValue::Range { value, .. } => Some(value.round() as u8),
-            NativeSettingValue::Color(_) => None,
+            _ => None,
         }
     }
     fn map_color_option(&self, key: &str) -> Option<u32> {
@@ -262,11 +265,15 @@ pub fn xaero_radar_categories(source: &str, skipped: &mut Vec<String>) -> Option
 
 fn setting_text(game:&Game<'_>,key:&str) -> Option<String> {
     use horizon_client::mod_list::NativeSettingValue as Value;
+    // Only this mod's settings, which are toggles, choices, ranges and colours; the last arm
+    // is for the game's other kinds, so one source builds on every game.
+    #[allow(unreachable_patterns)]
     Some(match setting(game,key)? {
         Value::Toggle(flag)=>flag.to_string(),
         Value::Choice {index,..}=>index.to_string(),
         Value::Range {value,..}=>value.to_string(),
         Value::Color(rgb)=>rgb.to_string(),
+        _=>String::new(),
     })
 }
 
@@ -274,6 +281,7 @@ pub(super) fn write_map_setting(game:&mut Game<'_>,key:&str,value:&str) -> bool 
     use horizon_client::mod_list::NativeSettingValue as Value;
     use ::fola_maps::runtime::MOD_ID;
     let Some(mut next)=setting(game,key).cloned() else {return false;};
+    #[allow(unreachable_patterns)]
     let valid=match &mut next {
         Value::Toggle(flag)=>value.parse::<bool>().map(|v|*flag=v).is_ok(),
         Value::Choice {options,index}=>value.parse::<usize>().ok()
@@ -281,6 +289,7 @@ pub(super) fn write_map_setting(game:&mut Game<'_>,key:&str,value:&str) -> bool 
         Value::Range {min,max,value:stored,..}=>value.parse::<f64>().ok()
             .filter(|n|(*min..=*max).contains(n)).map(|v|*stored=v).is_some(),
         Value::Color(rgb)=>value.parse::<u32>().ok().filter(|v|*v<=0xffffff).map(|v|*rgb=v).is_some(),
+        _=>false,
     };
     if !valid || !game.store_setting(MOD_ID,key,value) {return false;}
     if let Some(row)=game.settings.mods.installed.iter_mut()
