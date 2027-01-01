@@ -16,18 +16,18 @@ Build and package validation (cargo-horizon-mod 0.1.0, Rust 1.99.1, Horizon laun
 | Package | Horizon build | Bytes | SHA-256 | Launcher build |
 |---|---|---:|---|---|
 | nightly-01-01-0632bb9 | `0632bb9` | 575,574 | `24a97a1560e74fca2dd27cc2835251f96184d83058af502cf2d3135e46b9fdce` | built |
-| nightly-12-31-b7fad5b | `b7fad5b` | 575,517 | `649ca9312c49dc67720a89b23814b1daef6ee5273c53e5f4d83163558958a9d0` | built |
-| nightly-12-30-66610a2 | `66610a2` | 575,508 | `3b09efc2da421e8c67d3958c3799cebc21ac06a4178215140888d1da7f9cfca2` | built |
-| nightly-12-29-fbf1ec3 | `fbf1ec3` | 575,507 | `5952c620b8a5eed6bbe68c482eb4d1d400e7ef671518aca23dda6d489cb84094` | built |
-| nightly-12-28-a397cae | `a397cae` | 575,486 | `e120d98150d232c27a8a5393310447446ab6b8b1e63ecf6074b7e4387a441644` | built |
-| nightly-12-28-0ee5716 | `0ee5716` | 575,487 | `de2e4dc30fd9a82ca366cc1a595a109b9816d949826fb7dca9b8708b85600c3b` | built |
-| nightly-12-27-32847fd | `32847fd` | 575,489 | `95a9681ba1cabdfab3a887a10ec454cf5462a64fee64013800ef2966110a2cff` | built |
-| nightly-12-27-050b304 | `050b304` | 575,486 | `a64c58383195400b0cd4bf1b3db70a62067c56193531c969911c0ff1c52b3454` | built |
-| nightly-12-25 | `0342a42` | 575,428 | `956eb098360e9b5119d1cf24d3e41f38991ef62a019594ed7909136b680fdc12` | built |
-| nightly-12-24 | `ee172b7` | 575,427 | `f34612532aa957e20d73c2f52eb36035b007f6fdb46ef66d4c8e330613f08874` | built |
-| stable-Week-Of-Dec-21 | `ee172b7` via Stable | 575,427 | `f34612532aa957e20d73c2f52eb36035b007f6fdb46ef66d4c8e330613f08874` | the 12-24 package, byte for byte |
-| nightly-12-13 | `7ec3f5b` (26.3, mixins `e59da90`) | 425,079 | `c7139d67f7c48f5124298fbee36b41623e632fd82c450c4f81b876127798a6fa` | developer route (`INSTALL-26.3.md`) |
-| nightly-11-22 | `f1bb66f` (26.3, mixins `e59da90`) | 386,082 | `2c2bee340b3e71f9fcccf195ce8341f24a8d3726531933cb61d8efec48cb8ade` | developer route (`INSTALL-26.3.md`) |
+| nightly-12-31-b7fad5b | `b7fad5b` | 575,574 | `313682ef37ffc098686f083b80210d52f382ce56d73867ac59f38de25bacaddb` | built |
+| nightly-12-30-66610a2 | `66610a2` | 575,565 | `4f604e5db924b031490dde94abf6023de18c5c9511acfb4fefa5f6b1fc0e5aae` | built |
+| nightly-12-29-fbf1ec3 | `fbf1ec3` | 575,564 | `0555a3a72b388cfb9bcacefe482277a6446af6e6a88360f880b772225f95fc97` | built |
+| nightly-12-28-a397cae | `a397cae` | 575,543 | `0e3445ec0c1984b668f76f9784caddb02c2f84abb82f830001e79847c7904a12` | built |
+| nightly-12-28-0ee5716 | `0ee5716` | 575,544 | `af331ffc2b0c613059daefefb99c7639a11928b43527c5657788ba6eac8d9076` | built |
+| nightly-12-27-32847fd | `32847fd` | 575,546 | `d5d186c1464451816b8c823363e3f23ddf10d8a9f7a24e0e94e053a8e378fd43` | built |
+| nightly-12-27-050b304 | `050b304` | 575,543 | `7d0a75c154a4bfd7f7c6397923414dc6b66922561aaa7d5bf09920a3f82565e6` | built |
+| nightly-12-25 | `0342a42` | 575,485 | `a792b67b03099314d0630f235305babae4917e6b2ecd223abb52233804085ff8` | built |
+| nightly-12-24 | `ee172b7` | 575,484 | `9ae96c30d36e33d32af61aa6765d83c24a28a3bcc70588fdd67344af9a59dea9` | built |
+| stable-Week-Of-Dec-21 | `ee172b7` via Stable | 575,484 | `9ae96c30d36e33d32af61aa6765d83c24a28a3bcc70588fdd67344af9a59dea9` | the 12-24 package, byte for byte |
+| nightly-12-13 | `7ec3f5b` (26.3, mixins `e59da90`) | 425,130 | `bf4b443e832eab70d84dad7e547e16b30109b5435562adb189035f2d693838b0` | developer route (`INSTALL-26.3.md`) |
+| nightly-11-22 | `f1bb66f` (26.3, mixins `e59da90`) | 386,133 | `0eccff752430d2dc5dfee6683cbe49ed57c59b32c2020d1c2295341195ce6abc` | developer route (`INSTALL-26.3.md`) |
 
 That the per-family forms reproduce the older builds is checked by the packages themselves: the 26.4.1 packages other than 12-31 came out byte for byte the same, in every file but the README, whether built from the sources as they were before the Dec 31 changes or from `native/` plus the overlay and the written forms, and the launcher builds were run on the former and on the 12-31 package as shipped. The table gives the packages as they stand after the Jan 1 refresh, whose README (in every package, the 26.3 ones included) is the only entry that changed in each of them, so every earlier launcher build still covers its package. On the Dec 31 SDK, `cargo test` passes 149 tests with three optional benchmarks ignored.
 
