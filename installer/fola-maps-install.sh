@@ -3,23 +3,31 @@
 # Fola Maps 0.1.1 - Horizon build setup (Linux and macOS)
 #
 # Picks a Fola Maps package with you (Minecraft version -> Nightly or Stable
-# -> the numbered packages), then installs everything for it with curl:
+# -> the numbered packages), then builds it for you with curl:
 #
-#   1. the package's source zip from the FolaMaps 0.1.1 release, unzipped as
-#      its developer-* version folder into the launcher's versions/ folder
-#      (the route native/INSTALL-SOURCE-ZIPS.md documents, automated);
-#   2. the Minecraft data the version folder needs, copied from an installed
-#      version of the same build when there is one;
-#   3. the package's .hmod into every Horizon instance's horizon-native-mods/;
-#   4. the native build itself, through horizon-launcher, when the launcher's
-#      command line is on PATH.
+#   1. the game version to build on: your installed nightly of that build
+#      when there is one, otherwise the package's source zip from the
+#      FolaMaps 0.1.1 release, unzipped as its developer-* version folder
+#      into the launcher's versions/ folder (the route
+#      native/INSTALL-SOURCE-ZIPS.md documents, automated);
+#   2. the Minecraft data that version folder needs, copied from an
+#      installed version of the same build when there is one;
+#   3. the package's .hmod, unpacked as the build input;
+#   4. the build itself, through horizon-launcher (fetched from Horizon's
+#      own releases when its command line is not on PATH): the launcher
+#      compiles the package into the game and selects the built version,
+#      so the instance then plays it with Fola Maps built in.
+#
+# You compile nothing and enable nothing: after the script, Play starts the
+# built version. No file is left in your instances.
 #
 # Every download is checked against the sha256 the 0.1.1 release publishes.
 #
-# Needs: bash, curl, and unzip (or a bsdtar). No launcher install required.
+# Needs: bash, curl, and unzip (or a bsdtar tar) for the source zips.
 # Environment overrides: FOLAMAPS_DATA_DIR (the launcher's data folder),
 # HORIZON_LAUNCHER_HOME (same, when the launcher itself was started with it),
-# FOLAMAPS_NO_BUILD=1 (install only, do not compile).
+# FOLAMAPS_NO_BUILD=1 (install the version folder only, print the build
+# command instead of running it).
 #
 # This file is part of Fola Maps and follows its license (GPL-3.0-only).
 
@@ -27,6 +35,9 @@ set -euo pipefail
 
 RELEASE="0.1.1"
 BASE_URL="https://github.com/xrejenx/FolaMaps/releases/download/${RELEASE}"
+# The launcher release the script downloads when none is on PATH and the
+# GitHub API cannot be reached. Verified working on 2027-01-01.
+PINNED_LAUNCHER_TAG='launcher@0.2.182'
 
 # The 0.1.1 release's packages. One line per package, fields separated by |:
 #   menu label | Minecraft | channel | commit | engine tag | version folder |
@@ -67,31 +78,6 @@ data_root() {
     else
         printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/horizon-launcher"
     fi
-}
-
-# Horizon's own instance home (the default instance) sits beside the
-# launcher's data folder: .../horizon-launcher and .../horizon. Extra
-# instances live under .../horizon/instances/<id>.
-game_root() {
-    printf '%s\n' "$(dirname "$1")/horizon"
-}
-
-# Newline-separated list of instance homes that exist: each instances/<id>
-# folder, then the default home (the game root itself, once the launcher has
-# run). Ends in return 0 so an empty list is not a failure under set -e.
-instance_homes() {
-    local root="$1" d
-    if [ -d "$root/instances" ]; then
-        for d in "$root/instances"/*/; do
-            if [ -d "$d" ]; then
-                printf '%s\n' "${d%/}"
-            fi
-        done
-    fi
-    if [ -d "$root" ]; then
-        printf '%s\n' "$root"
-    fi
-    return 0
 }
 
 # ------------------------------------------------------------ small helpers
@@ -150,7 +136,7 @@ human_size() {
 # run_animated <message> <command> [args...]
 # Shows a spinner while the command runs (a terminal only; quiet elsewhere,
 # so logs and piped runs stay readable). curl's own progress meter already
-# animates the downloads.
+# animates the downloads, and the build streams the launcher's own output.
 run_animated() {
     local msg="$1"; shift
     if [ -t 1 ]; then
@@ -173,36 +159,6 @@ run_animated() {
     else
         "$@" >/dev/null 2>&1
     fi
-}
-
-# ------------------------------------------------------------ the packages
-
-# matching_count <minecraft> <channel>
-matching_count() {
-    local total=0
-    while IFS='|' read -r _menu _mc _channel _rest; do
-        [ "$_mc" = "$1" ] && [ "$_channel" = "$2" ] && total=$(( total + 1 ))
-    done <<EOF
-$TABLE
-EOF
-    printf '%s\n' "$total"
-}
-
-# nth_row <minecraft> <channel> <n>: the n-th (1-based) matching table line.
-nth_row() {
-    local want_mc="$1" want_channel="$2" want="$3" seen=0
-    while IFS='|' read -r _menu _mc _channel _rest; do
-        [ "$_mc" = "$want_mc" ] || continue
-        [ "$_channel" = "$want_channel" ] || continue
-        seen=$(( seen + 1 ))
-        if [ "$seen" -eq "$want" ]; then
-            printf '%s|%s|%s|%s\n' "$_menu" "$_mc" "$_channel" "$_rest"
-            return 0
-        fi
-    done <<EOF
-$TABLE
-EOF
-    return 1
 }
 
 # find_mc_data <mc> <engine> <commit> <skip-folder>
@@ -232,9 +188,67 @@ EOF
     return 0
 }
 
+# ------------------------------------------------------------ the launcher
+
+# The newest launcher@ release tag Horizon published, or empty when the API
+# cannot be reached (the pinned fallback is used then).
+latest_launcher_tag() {
+    curl -fsSL --max-time 30 -H 'User-Agent: folamaps-setup' \
+        'https://api.github.com/repos/horizon-rust/horizon/releases?per_page=100' \
+        2>/dev/null | grep -o '"tag_name": *"launcher@[^"]*"' | head -n 1 \
+        | grep -o 'launcher@[^"]*' || true
+}
+
+# Sets LAUNCHER to a horizon-launcher program: the one on PATH when there is
+# one, otherwise Horizon's own portable launcher downloaded once into the
+# data folder and reused by later runs.
+ensure_launcher() {
+    if command -v horizon-launcher >/dev/null 2>&1; then
+        LAUNCHER=$(command -v horizon-launcher)
+        return 0
+    fi
+    local dir="$DATA_ROOT/folamaps/launcher"
+    local prog="$dir/horizon-launcher"
+    if [ -x "$prog" ]; then
+        LAUNCHER="$prog"
+        return 0
+    fi
+    local asset
+    case "$(uname -s):$(uname -m)" in
+        Linux:x86_64)  asset="horizon-launcher-linux-x86_64.tar.gz" ;;
+        Darwin:arm64)  asset="horizon-launcher-macos-arm64.zip" ;;
+        Darwin:x86_64) asset="horizon-launcher-macos-x64.zip" ;;
+        *)
+            die "no horizon-launcher on PATH, and no automatic launcher download for $(uname -s) $(uname -m)"
+            ;;
+    esac
+    local tag
+    tag=$(latest_launcher_tag)
+    if [ -z "$tag" ]; then
+        tag="$PINNED_LAUNCHER_TAG"
+        warn "could not ask GitHub for the newest launcher - using $tag"
+    fi
+    mkdir -p "$dir"
+    say "    no horizon-launcher on PATH - fetching Horizon's own launcher ($tag)"
+    curl -fL --retry 2 --retry-delay 2 -o "$TMP/launcher-download" \
+        "https://github.com/horizon-rust/horizon/releases/download/${tag//@/%40}/$asset" \
+        || die "could not download the launcher from Horizon's releases"
+    if [ "${asset##*.}" = "zip" ]; then
+        run_animated "unpacking the launcher" extract "$TMP/launcher-download" "$dir" \
+            || die "could not unpack the launcher"
+    else
+        run_animated "unpacking the launcher" tar -xzf "$TMP/launcher-download" -C "$dir" \
+            || die "could not unpack the launcher"
+    fi
+    chmod +x "$prog" 2>/dev/null || true
+    [ -x "$prog" ] || die "the launcher archive did not contain $prog"
+    LAUNCHER="$prog"
+    ok "launcher ready (kept in $dir for next time)"
+}
+
 # ------------------------------------------------------------------ install
 
-# install_row <row fields...>: the six steps of one package.
+# install_row <row fields...>: the steps of one package.
 install_row() {
     IFS='|' read -r menu mc _channel commit engine folder zip zipsha zipsize hmod hmodsha <<EOF
 $*
@@ -243,40 +257,46 @@ EOF
     say "== $menu =="
     say "    package $zip ($(human_size "$zipsize"))"
 
-    local dest_folder="$VERSIONS/$folder"
-    local zip_local="$TMP/$zip"
-
-    if [ -f "$dest_folder/.installed" ]; then
-        ok "version folder $folder is already installed - no download needed"
+    # 1. The game version to build on.
+    local build_version
+    if [ -n "$engine" ] && [ -f "$VERSIONS/$engine/.installed" ]; then
+        build_version="$engine"
+        ok "building on your installed $engine"
     else
-        say "    downloading the source zip ..."
-        curl -fL --retry 2 --retry-delay 2 -o "$zip_local" "$BASE_URL/$zip"
-        local got
-        got=$(sha256_of "$zip_local")
-        [ "$got" = "$zipsha" ] || die "sha256 mismatch for $zip
+        build_version="$folder"
+        if [ -f "$VERSIONS/$folder/.installed" ]; then
+            ok "version folder $folder is already installed - no download needed"
+        else
+            have_unzip || die "unzip (or a bsdtar tar) is required to extract the source zip"
+            say "    downloading the source zip ..."
+            curl -fL --retry 2 --retry-delay 2 -o "$TMP/$zip" "$BASE_URL/$zip"
+            local got
+            got=$(sha256_of "$TMP/$zip")
+            [ "$got" = "$zipsha" ] || die "sha256 mismatch for $zip
     expected $zipsha
     got      $got
     The download did not match the 0.1.1 release; nothing was installed."
-        ok "sha256 verified"
-        mkdir -p "$VERSIONS"
-        run_animated "unzipping $folder" extract "$zip_local" "$VERSIONS" \
-            || die "could not unzip $zip into $VERSIONS"
-        [ -f "$dest_folder/.installed" ] \
-            || die "the zip did not contain $folder/.installed"
-        ok "installed version folder $folder"
+            ok "sha256 verified"
+            mkdir -p "$VERSIONS"
+            run_animated "unzipping $folder" extract "$TMP/$zip" "$VERSIONS" \
+                || die "could not unzip $zip into $VERSIONS"
+            [ -f "$VERSIONS/$folder/.installed" ] \
+                || die "the zip did not contain $folder/.installed"
+            ok "installed version folder $folder"
+        fi
     fi
 
-    # Minecraft data: the build reads the version's research lock, but the
-    # prepared-files check needs .local/horizon-client/<minecraft>/ to exist.
-    local mc_dir="$dest_folder/.local/horizon-client/$mc"
+    # 2. The Minecraft data: the build's prepared-files check needs
+    # .local/horizon-client/<minecraft>/ to exist in that version folder.
+    local mc_dir="$VERSIONS/$build_version/.local/horizon-client/$mc"
     if real_data_in "$mc_dir"; then
         ok "Minecraft $mc data already in place"
     else
         local src
-        src=$(find_mc_data "$mc" "$engine" "$commit" "$folder")
+        src=$(find_mc_data "$mc" "$engine" "$commit" "$build_version")
         if [ -n "$src" ]; then
             rm -rf "$mc_dir"
-            mkdir -p "$dest_folder/.local/horizon-client"
+            mkdir -p "$VERSIONS/$build_version/.local/horizon-client"
             run_animated "copying Minecraft $mc data" cp -R "$src" "$mc_dir" \
                 || die "could not copy the Minecraft data from $src"
             ok "Minecraft $mc data copied from $(printf '%s' "$src" | sed 's|.*/versions/||')"
@@ -286,76 +306,53 @@ EOF
             printf '{}' > "$mc_dir/registries.json"
             warn "no installed version carries Minecraft $mc data yet"
             warn "wrote the two stub files the launcher's build check needs;"
-            warn "before PLAYING, run:  horizon-launcher prepare --version $folder"
+            warn "before PLAYING, run:  horizon-launcher prepare --version $build_version"
         fi
     fi
 
-    # The package itself, into every instance.
-    local homes="" count=0 home
-    homes=$(instance_homes "$GAME_ROOT")
-    if [ -z "$homes" ]; then
-        mkdir -p "$GAME_ROOT/horizon-native-mods"
-        homes="$GAME_ROOT"
+    # 3. The build itself.
+    if [ "${FOLAMAPS_NO_BUILD:-0}" = "1" ]; then
+        warn "build skipped (FOLAMAPS_NO_BUILD=1) - the version folder is ready;"
+        warn "run this script again without it to build Fola Maps into it"
+        return 0
     fi
-    while IFS= read -r home; do
-        local shown
-        if [ "$home" = "$GAME_ROOT" ]; then
-            shown="the default Horizon instance"
-        else
-            shown="$(printf '%s' "$home" | sed 's|.*/instances/||')'s horizon-native-mods"
-        fi
-        local dest="$home/horizon-native-mods/$hmod"
-        if [ -f "$dest" ] && [ "$(sha256_of "$dest")" = "$hmodsha" ]; then
-            ok "$hmod already in $shown"
-            count=$(( count + 1 ))
-            continue
-        fi
-        [ -f "$TMP/$hmod" ] || {
-            say "    downloading the package ..."
-            curl -fL --retry 2 --retry-delay 2 -o "$TMP/$hmod" "$BASE_URL/$hmod"
-        }
-        local hgot
-        hgot=$(sha256_of "$TMP/$hmod")
-        [ "$hgot" = "$hmodsha" ] || die "sha256 mismatch for $hmod
+    ensure_launcher
+
+    say "    downloading the package ..."
+    curl -fL --retry 2 --retry-delay 2 -o "$TMP/$hmod" "$BASE_URL/$hmod"
+    local hgot
+    hgot=$(sha256_of "$TMP/$hmod")
+    [ "$hgot" = "$hmodsha" ] || die "sha256 mismatch for $hmod
     expected $hmodsha
     got      $hgot"
-        mkdir -p "$home/horizon-native-mods"
-        cp "$TMP/$hmod" "$dest"
-        ok "$hmod -> $shown"
-        count=$(( count + 1 ))
-    done <<EOF
-$homes
-EOF
-    [ "$count" -gt 0 ] || die "no instance folder could take the package"
+    ok "package verified"
 
-    # The build, when the launcher's command line is around.
-    if [ "${FOLAMAPS_NO_BUILD:-0}" = "1" ]; then
-        warn "build skipped (FOLAMAPS_NO_BUILD=1)"
-        return 0
-    fi
-    command -v horizon-launcher >/dev/null 2>&1 || {
-        warn "horizon-launcher is not on PATH - to build later, run:"
-        warn "    horizon-launcher native-build --version $folder --trust-native-code"
-        warn "(after enabling Fola Maps on the instance's Mods page)"
-        return 0
-    }
-    [ -f "$TMP/$hmod" ] || {
-        curl -fsSL --retry 2 -o "$TMP/$hmod" "$BASE_URL/$hmod"
-        [ "$(sha256_of "$TMP/$hmod")" = "$hmodsha" ] || die "sha256 mismatch for $hmod"
-    }
-    local mods="$TMP/build-$folder/mods"
+    # The .hmod is the build input, unpacked beside the launcher download
+    # (kept there, so the retry command below works after this script ends).
+    local mods="$DATA_ROOT/folamaps/packages/$folder/mods"
     mkdir -p "$mods"
     run_animated "unpacking the package for the build" extract "$TMP/$hmod" "$mods" \
         || die "could not unpack $hmod"
-    say "    building with horizon-launcher (first build of a build downloads"
-    say "    the launcher's Rust and mod tools, about 300 MB) ..."
-    if horizon-launcher native-build "$mods" --version "$folder" --trust-native-code; then
-        ok "native build done for $folder (the selected instance plays it)"
+    [ -f "$mods/horizon-mod.toml" ] || die "$hmod did not contain horizon-mod.toml"
+
+    say "    building with the launcher (the first build of a Horizon build"
+    say "    fetches its Rust and mod tools, about 2 GB, kept for later) ..."
+    local build_log="$TMP/native-build.log"
+    if HORIZON_LAUNCHER_HOME="$DATA_ROOT" HORIZON_LAUNCHER_NO_SELF_UPDATE=1 \
+        "$LAUNCHER" native-build "$mods" --version "$build_version" --trust-native-code \
+        2>&1 | tee "$build_log"
+    then
+        local built
+        built=$(grep -o 'native-[0-9a-f]\{7\}-[0-9a-f]\{12\}' "$build_log" | head -n 1 || true)
+        if [ -n "$built" ]; then
+            ok "built and selected $built - the instance plays it, Fola Maps built in"
+        else
+            ok "built and selected - the instance plays it, Fola Maps built in"
+        fi
     else
-        warn "the build did not succeed - the version folder and package are"
-        warn "installed; open the launcher, enable Fola Maps on the Mods page,"
-        warn "and build native mods there, or re-run:"
-        warn "    horizon-launcher native-build --version $folder --trust-native-code"
+        warn "the build did not succeed. The version folder and the unpacked"
+        warn "package are ready; open Horizon and build from its window, or re-run:"
+        warn "    \"$LAUNCHER\" native-build \"$mods\" --version $build_version --trust-native-code"
     fi
 }
 
@@ -365,21 +362,18 @@ main() {
     command -v curl >/dev/null 2>&1 || die "curl is required (and not on PATH)"
     command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 \
         || die "sha256sum (or shasum) is required"
-    have_unzip || die "unzip (or a bsdtar tar) is required to extract the zips"
 
     DATA_ROOT=$(data_root)
     VERSIONS="$DATA_ROOT/versions"
-    GAME_ROOT=$(game_root "$DATA_ROOT")
     TMP=$(mktemp -d "${TMPDIR:-/tmp}/folamaps-setup.XXXXXX")
     trap 'rm -rf "$TMP"' EXIT
 
     say "------------------------------------------------------------------"
     say "  Fola Maps $RELEASE - Horizon build setup"
-    say "  installs the picked Horizon build's source snapshot and the"
-    say "  Fola Maps package for it, from the FolaMaps $RELEASE release"
+    say "  installs the picked Horizon build and builds Fola Maps into it,"
+    say "  from the FolaMaps $RELEASE release - you compile nothing"
     say "------------------------------------------------------------------"
     say "  launcher data folder: $DATA_ROOT"
-    say "  Horizon instance root: $GAME_ROOT"
     say ""
 
     say "Step 1 - Minecraft version"
@@ -426,11 +420,12 @@ main() {
         local n=1 row
         while [ "$n" -le "$total" ]; do
             row=$(nth_row "$MC" "$CHANNEL" "$n")
-            IFS='|' read -r menu _mc _c _commit _engine folder _z _zs _zb _h _hs <<EOF
+            IFS='|' read -r menu _mc _c _commit engine folder _z _zs _zb _h _hs <<EOF
 $row
 EOF
             local marker=""
-            if [ -f "$VERSIONS/$folder/.installed" ]; then
+            if [ -f "$VERSIONS/$folder/.installed" ] \
+               || { [ -n "$engine" ] && [ -f "$VERSIONS/$engine/.installed" ]; }; then
                 marker="   [already installed]"
             fi
             say "  $n | $menu$marker"
@@ -474,7 +469,7 @@ EOF
     picked="${picked# }"
 
     say ""
-    say "Installing:"
+    say "Building:"
     local p
     for p in $picked; do
         install_row "$(nth_row "$MC" "$CHANNEL" "$p")"
@@ -483,10 +478,41 @@ EOF
     say ""
     say "------------------------------------------------------------------"
     say "  Done. What happened:"
-    say "   - version folders are in $VERSIONS"
-    say "   - packages are in each instance's horizon-native-mods folder"
-    say "   - enable Fola Maps on the instance's Mods page to play it"
+    say "   - the picked Horizon build is installed in $VERSIONS"
+    say "   - Fola Maps is built into it: the launcher selected the built"
+    say "     version, and Play starts it"
+    say "   - to build another package later, run this script again"
     say "------------------------------------------------------------------"
+}
+
+# ------------------------------------------------------------ the packages
+
+# matching_count <minecraft> <channel>
+matching_count() {
+    local total=0
+    while IFS='|' read -r _menu _mc _channel _rest; do
+        [ "$_mc" = "$1" ] && [ "$_channel" = "$2" ] && total=$(( total + 1 ))
+    done <<EOF
+$TABLE
+EOF
+    printf '%s\n' "$total"
+}
+
+# nth_row <minecraft> <channel> <n>: the n-th (1-based) matching table line.
+nth_row() {
+    local want_mc="$1" want_channel="$2" want="$3" seen=0
+    while IFS='|' read -r _menu _mc _channel _rest; do
+        [ "$_mc" = "$want_mc" ] || continue
+        [ "$_channel" = "$want_channel" ] || continue
+        seen=$(( seen + 1 ))
+        if [ "$seen" -eq "$want" ]; then
+            printf '%s|%s|%s|%s\n' "$_menu" "$_mc" "$_channel" "$_rest"
+            return 0
+        fi
+    done <<EOF
+$TABLE
+EOF
+    return 1
 }
 
 main "$@"
