@@ -25,7 +25,7 @@ pub(super) fn reader(
     let archive = super::map_orbit_terrain::import_archive(game, world);
     let resources = Arc::clone(&game.res);
     let biomes = game.world_biomes.as_ref().unwrap_or_else(|| game.res.biomes()).clone();
-    let registry = game.pack.assets.registry;
+    let registry = game.pack.assets.registry.clone();
     let air = registry.default_state("minecraft:air").ok_or("Missing air block")?;
     let mut dimension = Dimension::Player;
     let mut roots = [Dimension::Overworld, Dimension::Nether, Dimension::End].into_iter();
@@ -55,7 +55,7 @@ pub(super) fn reader(
                         Dimension::End => LevelShape::END,
                         Dimension::Player => unreachable!("regions have a saved dimension"),
                     };
-                    let Some(mut chunk) = horizon_client::save::decode_with(&nbt, registry, &biomes, None, shape.column()) else {
+                    let Some(mut chunk) = horizon_client::save::decode_with(&nbt, &registry, &biomes, None, shape.column()) else {
                         return Ok(None);
                     };
                     if (chunk.x, chunk.z) != (pos.x, pos.z) {

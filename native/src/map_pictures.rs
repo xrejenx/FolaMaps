@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Child of hud: use Horizon's portable, per-renderer GUI picture
 // texture ownership rather than reserving or overwriting shared atlas slots.
+// Builds up to Dec 28 (a397cae) have no `pack_only` on Picture: their packages
+// come from overlays/up-to-dec-28/src/map_pictures.rs.
 use horizon_client::hud::pictures::Picture;
 use std::sync::{
     Arc,
@@ -28,6 +30,9 @@ pub fn with_filter(width: u32, height: u32, pixels: Vec<u8>, blur: bool) -> Arc<
         width,
         height,
         pixels,
+        // A picture drawn from its own texture, as the game's resource pictures are; only
+        // pictures the game packs into its sprite atlas set this.
+        pack_only: false,
         flags: horizon_client::hud::TextureFlags {
             blur,
             clamp: true,

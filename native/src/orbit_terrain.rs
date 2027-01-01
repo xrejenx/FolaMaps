@@ -103,7 +103,7 @@ impl Sources {
         let decode = |record: ChunkRecord| {
             let nbt = record.nbt(limits).ok()?;
             let mut chunk = horizon_client::save::decode_with(
-                &nbt, ctx.assets.registry, &ctx.biomes, None, self.shape.column(),
+                &nbt, &ctx.assets.registry, &ctx.biomes, None, self.shape.column(),
             )?;
             if (chunk.x, chunk.z) != (x, z) { return None; }
             horizon_client::save::load_light(&nbt.tag, &mut chunk, self.shape.sky_light);
@@ -128,7 +128,7 @@ impl Sources {
     fn record(&self, chunk: &Chunk, ctx: &WorkerContext) -> std::io::Result<()> {
         let Some(path) = self.archive_path((chunk.x, chunk.z)) else { return Ok(()) };
         let root = horizon_client::save::encode_with(
-            chunk, ctx.assets.registry, &ctx.biomes, None, self.shape,
+            chunk, &ctx.assets.registry, &ctx.biomes, None, self.shape,
         );
         let record = ChunkRecord::from_nbt(&root, Compression::Zlib, 0, Limits::saved())?;
         if record.compressed.len() > MAX_RECORD {

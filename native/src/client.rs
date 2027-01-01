@@ -2156,7 +2156,7 @@ fn xaero_cache_reader(game: &Game<'_>) -> maps::ReadXaeroRegion {
     use horizon_core::nbt::{self, Tag};
     use std::io::{self, Read};
     let resources = Arc::clone(&game.res);
-    let registry = game.pack.assets.registry;
+    let registry = game.pack.assets.registry.clone();
     let biome_palette = game.world_biomes.as_ref().unwrap_or_else(|| game.res.biomes()).clone();
     Box::new(move |path, coordinate, layer| {
         let ext = path.extension().and_then(|ext| ext.to_str()).unwrap_or("");
